@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QuiRégale ?</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#090c14;--tx:#fff9ed;--gold:#e9b65e;--lt:#ffdc99;--mu:#b8c0cf;--bd:#e9b65e3b;--cd:#ffffff0a;--in:#101522}
+html.light{--bg:#fff;--tx:#2a2417;--lt:#7a4f08;--gold:#b7802e;--mu:#5d6577;--bd:#96641440;--cd:#fff;--in:#fff}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:16px 24px;border-bottom:1px solid var(--bd)}
+.logo{width:220px;max-width:60vw;height:auto;object-fit:contain}html:not(.light) .logo{background:#f6f1e7;border-radius:22px;padding:8px}
+h1{margin:0;font-size:clamp(22px,3vw,34px);color:var(--lt)}h2{color:var(--lt)}
+nav{display:flex;gap:8px}
+.b,.g,select,input,textarea{padding:9px 13px;border:1px solid var(--bd);border-radius:10px;background:var(--in)}
+.b{background:var(--cd)}.b:hover,.on{border-color:var(--gold)}.on{background:#e9b65e30}
+.g{background:linear-gradient(135deg,var(--lt),#b7802e);color:#171108;font-weight:700;border:0}
+main{padding:20px 24px;max-width:1300px;margin:auto}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}.chips .b{border-radius:99px;font-size:13px;padding:7px 12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.bar input{flex:1;min-width:160px}
+.lay{display:grid;grid-template-columns:1fr minmax(320px,42%);gap:20px;align-items:start}
+#map{height:calc(100vh - 40px);position:sticky;top:10px;min-height:400px;border-radius:16px;border:1px solid var(--bd)}
+.card,.panel{padding:16px;margin-bottom:12px;border:1px solid var(--bd);border-radius:16px;background:var(--cd)}
+.card{cursor:pointer}.card:hover{border-color:var(--gold)}
+.nm{font-size:18px;font-weight:800}.mu,.mu small{color:var(--mu);font-size:13px}
+.tag{display:inline-block;margin:6px 5px 0 0;padding:4px 8px;border-radius:8px;background:#e9b65e1c;color:var(--lt);font-size:11px}
+.row{display:flex;justify-content:space-between;gap:10px}.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.acts .b{font-size:12px;padding:7px 10px}
+.st button{border:0;background:none;font-size:26px;color:#6b7280;padding:0 2px}.st .a{color:var(--gold)}
+.crit{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.crit>div{padding:10px;border:1px solid var(--bd);border-radius:12px}
+.dm{display:grid;grid-template-columns:1fr 1fr;gap:16px}#dmap{height:250px;border-radius:12px}
+.rec{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd)}
+.mk{padding:5px 8px;border:2px solid #fff;border-radius:9px;background:linear-gradient(135deg,var(--lt),#b7802e);color:#171108;font-size:10px;font-weight:900;white-space:nowrap}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);padding:11px 18px;border-radius:12px;background:var(--in);border:1px solid var(--gold);opacity:0;pointer-events:none;transition:.4s;z-index:9999}#toast.s{opacity:1}
+@media(max-width:900px){.lay,.dm{grid-template-columns:1fr}#map{position:relative;height:380px}}
+.md{position:fixed;inset:0;background:#000a;display:grid;place-items:center;padding:14px;z-index:5000}.mc{width:100%;max-width:560px;max-height:88vh;overflow:auto;padding:20px;border-radius:18px;background:var(--bg);border:1px solid var(--bd)}.fl{display:inline-flex;gap:6px;align-items:center;margin:4px 14px 4px 0}h3{color:var(--gold);margin:14px 0 4px}
+.fm{overflow:hidden;white-space:nowrap;margin-bottom:16px;padding:6px 0;font-size:26px;border:1px solid var(--bd);border-radius:14px;background:#e9b65e0a}.fm div{display:inline-block;letter-spacing:16px;animation:mq 150s linear infinite}@keyframes mq{to{transform:translateX(-50%)}}
+.fl2{position:fixed;bottom:-70px;z-index:-1;pointer-events:none;opacity:.16;animation:fu linear infinite}@keyframes fu{to{transform:translateY(-118vh) rotate(360deg)}}
+.pop{position:fixed;z-index:5000;pointer-events:none;font-size:22px;animation:pp 1.9s ease-out forwards}@keyframes pp{to{transform:translate(var(--dx),-80px) scale(.6) rotate(40deg);opacity:0}}
+.cf{position:fixed;top:-30px;font-size:24px;z-index:5000;pointer-events:none;animation:cfl linear forwards}@keyframes cfl{to{transform:translateY(110vh) rotate(360deg)}}
+.flash{position:fixed;inset:0;z-index:6000;display:grid;place-items:center;pointer-events:none;animation:fb 1s ease-in-out 2}@keyframes fb{0%,100%{background:#fffffff2}50%{background:#ffd54af2}}.flash span{font-size:clamp(44px,12vw,150px);font-weight:900;color:#171108;text-align:center}
+.nofood .fm,.nofood .fl2{display:none}
+#hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:0 28px}.hh{display:grid;grid-template-columns:1fr minmax(300px,430px);gap:18px;align-items:start;margin-bottom:10px}
+.stats{display:flex;gap:10px;flex-wrap:wrap}.stat{padding:10px 16px;border:1px solid var(--bd);border-radius:14px;display:flex;flex-direction:column;align-items:center;min-width:90px}.stat b{font-size:22px;color:var(--lt)}.stat span{font-size:11px;color:var(--mu)}
+.hl{font-size:11px;letter-spacing:2px;color:var(--gold);font-weight:700;margin:12px 0 6px}.av{width:46px;height:46px;flex-shrink:0;border-radius:14px;display:grid;place-items:center;font-size:24px;border:1px solid var(--bd);background:#e9b65e18}
+.pg{height:10px;border-radius:9px;background:#8883;overflow:hidden;width:100%}.pg>div{height:100%;background:linear-gradient(90deg,#b7802e,var(--lt))}
+.cbar{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:16px;background:var(--bg);border:1px solid var(--gold);z-index:2500}
+table.cmp{width:100%;border-collapse:collapse}.cmp th,.cmp td{padding:9px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}.cmp th{color:var(--mu);font-weight:400}.win{color:#3fb97a;font-weight:700}
+.compact .card .mu,.compact .card .tag{display:none}
+@media(max-width:900px){.hh{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.fm div,.fl2{animation:none}}
+/* Design sobre */
+:root{--bg:#0e1117;--gold:#c9a15a;--lt:#e8c98a;--mu:#9aa4b2;--bd:#ffffff1f;--cd:#161b24;--in:#10151d}
+html.light{--bg:#f4f5f7;--tx:#1b2330;--gold:#8a6a2f;--lt:#6b4e1b;--mu:#5b6676;--bd:#1b233024;--cd:#fff;--in:#fff}
+body{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+h1{font-size:clamp(20px,2.4vw,28px);font-weight:700;color:var(--tx)}h2{font-size:18px;font-weight:650;color:var(--tx)}h3{font-size:12px;letter-spacing:1px;text-transform:uppercase}
+header{padding:12px 24px}nav{gap:2px}
+nav .b{border:0;background:none;border-bottom:2px solid transparent;border-radius:0;padding:8px 14px;color:var(--mu)}nav .b.on{border-bottom-color:var(--gold);color:var(--tx);background:none}
+.b,.g,select,input,textarea{border-radius:8px}.b{background:var(--cd)}
+.g{background:var(--gold);color:#fff}html:not(.light) .g{color:#10151d}
+.card,.panel{background:var(--cd);border-radius:12px;box-shadow:0 1px 2px #0002}.card:hover{box-shadow:0 4px 14px #0003}
+.tag{background:#8882;color:var(--mu);border:1px solid var(--bd);border-radius:6px}
+.av{border-radius:50%;font-size:14px;font-weight:700;color:var(--lt);letter-spacing:.5px;background:#8881}
+.nm{font-size:16px;font-weight:650}.hl{color:var(--mu)}.pg>div,.fill{background:var(--gold)}
+.chips .b{border-radius:99px}.on{background:#c9a15a26}
+.grid #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}.grid .card{margin:0}
+@media print{header,.fm,.fl2,.bar,#map,#ms,.acts,#toast,#hero,.stats,#recent,.cbar,#tp,button{display:none!important}.lay{display:block}body{background:#fff;color:#000}.card,.panel{box-shadow:none;border:1px solid #999;break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <div style="display:flex;gap:16px;align-items:center">
+    <img class="logo" src="QuiRegale.png.png" alt="QuiRégale ?" onerror="this.remove()">
+    <div><h1>Où est-ce qu'on mange ?</h1><span class="mu">Trouve ton prochain repas autour du lycée.</span></div>
+  </div>
+  <nav><button class="b on" data-p="home">Accueil</button><button class="b" data-p="notes">Mes notes</button><button class="b" data-p="set">Réglages</button></nav>
+</header>
+<main>
+<div class="fm" aria-hidden="true"><div id="mt"></div></div>
+<section id="home">
+  <div class="stats" id="stats" style="margin-bottom:12px"></div><aside class="panel" id="hero"></aside>
+  <div class="bar"><input id="q" placeholder="Rechercher… ( / )">
+    <select id="sort"><option value="">Trier : favoris d'abord</option><option value="note">Mieux notés</option><option value="prox">Plus proches</option><option value="prix">Menu le moins cher</option><option value="vieux">Pas visités depuis longtemps</option><option value="az">Ordre alphabétique</option></select>
+    <select id="dist"><option value="0">Toutes distances</option><option value="500">≤ 500 m</option><option value="1000">≤ 1 km</option><option value="2000">≤ 2 km</option><option value="3000">≤ 3 km</option><option value="5000">≤ 5 km</option></select>
+    <button class="g" id="rnd">Surprends-moi</button><button class="b" id="poll">Sondage potes</button><button class="b" id="rush">Midi pressé</button><button class="b" id="payer">Qui paie ?</button><button class="b" id="tmr">Pause</button><button class="b" id="help">Raccourcis</button></div>
+  <div class="bar"><button class="g" id="fbtn">Filtres</button><span class="chips" id="pills" style="margin:0"></span></div>
+  <div class="lay">
+    <div><div class="row"><h2 style="margin:0">Les adresses</h2><span class="mu" id="cnt"></span></div><br><div id="recent" class="chips"></div><div id="list"></div></div>
+    <div><div id="map"></div><div class="mu" id="ms" style="margin-top:6px"></div></div>
+  </div>
+</section>
+
+<section id="detail" hidden>
+  <button class="b" id="back">← Retour</button>
+  <h1 id="dn"></h1><p class="mu" id="da"></p><div id="dt"></div>
+  <div class="dm" style="margin-top:16px">
+    <div class="panel">
+      <h2>Notes</h2><div id="dscore" class="nm"></div><div id="dcrit"></div>
+      <h2>Emplacement</h2><div id="dmap"></div><p class="mu" id="dloc"></p>
+      <div class="acts"><button class="g" id="go">Itinéraire</button><button class="b" id="share">Partager</button><button class="b" id="fix">Corriger l'adresse</button><button class="b" id="cpa">Copier l'adresse</button><button class="b" id="wz">Waze</button><button class="b" id="prt">Imprimer</button></div>
+      <h2>Avis</h2><div id="drev"></div>
+    </div>
+    <div class="panel">
+      <h2>Donne ta note</h2><div class="crit" id="form"></div>
+      <p><b>Ton commentaire</b></p><textarea id="cm" maxlength="500" style="width:100%;min-height:80px"></textarea>
+      <p><b>Mon plat préféré</b></p><input id="pl" maxlength="80" style="width:100%"><p><b>Mes tags (séparés par des virgules)</b></p><input id="tgi" style="width:100%" maxlength="80"><p><b>Mémo privé</b></p><textarea id="mmi" style="width:100%;min-height:60px"></textarea>
+      <div id="ph2"></div><button class="b" id="pbtn">Ajouter une photo</button><input type="file" id="pfile" accept="image/*" hidden>
+      <div class="acts"><button class="g" id="save">Enregistrer</button><button class="b" id="del">Supprimer</button></div>
+      <h2>Menus & carte</h2><div id="mbox"><div id="mnu"></div>
+      <div class="acts"><input id="mn" placeholder="Plat ou menu" style="flex:1;min-width:140px"><input id="mp" type="number" min="0" step="0.5" placeholder="€" style="width:80px"><button class="g" id="madd">+ Ajouter</button></div>
+      <p class="mu" style="margin:8px 0 0">Idées (touche pour pré-remplir, puis mets le prix) :</p><div class="acts" id="msug"></div><div id="cart"></div></div>
+      <h2>ℹInfos</h2><div class="acts" style="margin:0"><input id="ph" placeholder="Téléphone"><input id="hr" placeholder="Horaires (ex : 11h-22h)"><a class="b" id="call" style="text-decoration:none">Appeler</a><button class="b" id="wb"></button></div>
+      <div class="acts" id="dtg"></div><h2>Addition entre potes</h2><div class="acts" style="margin:0"><input id="spt" type="number" min="0" step="0.5" placeholder="Total (€)" style="width:120px"><input id="spn" type="number" min="1" value="2" style="width:70px"><b id="sr"></b></div>
+      <h2>Journal de visites</h2>
+      <div class="acts" style="margin:0"><input id="px" type="number" min="0" step="0.5" placeholder="Prix payé (€)" style="width:130px"><select id="vm"><option>Midi</option><option>Soir</option><option>Goûter</option><option>Petit-déj</option></select><input id="vw" placeholder="Avec qui ?" style="width:120px"><button class="g" id="visit">+ J'y suis allé</button></div>
+      <div id="vlist"></div>
+    </div>
+  </div>
+</section>
+
+<section id="notes" hidden>
+  <h1>Mes notes</h1>
+  <div class="panel"><h2>Mon niveau</h2><div id="lvl"></div></div><div class="panel"><h2>Répartition de mes notes</h2><div id="histo"></div></div><div class="panel"><h2>Défis de la semaine</h2><div id="chal"></div></div><div class="panel"><h2>Mon top par type</h2><div id="topc"></div></div><div class="panel"><h2>Dépenses par mois</h2><div id="mois"></div></div><div class="panel"><h2>Historique des visites</h2><div id="hist"></div></div><div class="panel"><h2>Trophées</h2><div id="ach"></div></div><div class="panel"><h2>Mes sorties</h2><div id="vstat"></div></div>
+  <div class="panel"><h2>Mon podium</h2><div id="podium"></div></div><div class="panel"><h2>Mes moyennes par critère</h2><div id="mcr"></div></div><div class="panel"><h2>Mes records</h2><div id="rcd"></div></div><div class="panel"><h2>Budget & dépenses par type</h2><div id="gbar"></div><div id="cstat"></div></div><div class="panel"><h2>À tester plus tard</h2><div id="wl"></div></div>
+  <div class="panel"><h2>Mes évaluations</h2><div id="allrev"></div></div>
+  <div class="panel"><h2>Mes favoris</h2><div id="allfav"></div><div class="acts"><button class="b" id="sfav">Partager mes favoris</button></div></div>
+</section>
+
+<section id="set" hidden>
+  <h1>Réglages</h1>
+  <div class="panel">
+    <label><input type="checkbox" id="light"> Mode clair</label><br><br><label><input type="checkbox" id="food"> Ambiance nourriture (bandeau, emojis flottants, effets au clic)</label><br><br><label><input type="checkbox" id="conf"> Confirmer avant suppression</label><br><br><label><input type="checkbox" id="cpt"> Affichage compact</label><br><br><label><input type="checkbox" id="gridv"> Affichage en grille</label><br><br><label>Taille du texte : <select id="fs"><option value="14">Petite</option><option value="15">Normale</option><option value="17">Grande</option></select></label><br><br><p class="mu" id="bk"></p><label>Budget mensuel : <input id="goal" type="number" min="0" step="5" style="width:110px"> €</label><br><br>
+    <div class="acts"><button class="b" id="exp">Exporter</button><button class="b" id="csv">Visites (CSV)</button><button class="b" id="imp">Importer</button><input type="file" id="file" accept="application/json" hidden>
+    <button class="b" id="clr">Tout effacer</button></div>
+  </div>
+  <div class="panel"><h2>Adresses à vérifier</h2><p class="mu">Position déduite de l'adresse seulement (établissement absent d'OpenStreetMap) ou introuvable.</p><div id="chk"></div></div>
+</section>
+</main>
+<div id="fm" class="md" hidden><div class="mc"><div class="row"><h2 style="margin:0">Filtres</h2><button class="b" id="fx">✕</button></div><div id="fbody"></div><div class="acts" style="margin-top:16px"><button class="g" id="fok">Voir</button><button class="b" id="frs">Réinitialiser</button></div></div></div>
+<div id="sm" class="md" hidden></div><div id="cbar" class="cbar" hidden></div>
+<div id="tp" class="cbar" style="left:auto;right:16px;transform:none;bottom:20px;cursor:pointer" hidden title="Toucher pour arrêter"></div>
+<div id="toast"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+"use strict";
+/* id|nom|adresse[;code postal]|catégories — par défaut 13011 Marseille */
+const DATA=`castel|Le Castel|164 Bd de Saint-Marcel|tacos,burger,budget
+darko|Chez Darko|175 Bd de Saint-Marcel|tacos,burger
+pasta-time|PASTA TIME|183 Bd de Saint-Marcel|pizza,budget
+kyodai|Kyodai Sushi|114 Bd de Saint-Marcel|asiatique,equilibre
+mplaisir|M.Plaisir|110 Bd de Saint-Marcel|tacos,burger,pizza,budget
+nath|Le petit creux de Nath|271 Bd de Saint-Marcel|budget
+mckaren|Snack McKaren|68 Bd de Saint-Marcel|burger,tacos,kebab,budget
+poulet-carre|O poulet carré|73 Bd de Saint-Marcel|poulet,budget
+tacos-avenue|Tacos Avenue La Valentine|55 Rue de l'Audience|tacos,budget
+snack-factory|Snack Factory La Valentine|106 Rue de l'Audience|tacos,burger,budget
+little-supreme|Little Supreme Tacos|33 Bd de la Barasse|tacos,budget
+doy-doy|Doy Doy Kebab|95 Bd de la Barasse|kebab,budget
+carthaji|Carthaji La Valentine|87 Bd de la Barasse|tacos,burger
+istanbul|Ô İstanbul Kebab|148 Bd de la Valbarelle|kebab,budget
+tasty-crousty|Tasty Crousty|546 Bd Mireille Lauze|poulet,budget
+planet-burger|Planet Burger|546 Bd Mireille Lauze|burger
+planet-food|Planet Food|49 Bd de Saint-Loup;13010|burger,tacos,kebab
+kfc|KFC La Valentine|54 Av. des Peintres Roux|poulet,budget
+burger-king-1|Burger King Grand V|Centre Commercial Grand V, Av. des Peintres Roux|burger,budget
+burger-king-2|Burger King La Valentine|10 Traverse de la Sablière|burger,budget
+mcdonalds|McDonald's La Valentine|Av. François Chardigny|burger,poulet,budget
+quick|Quick La Valentine|Traverse de la Sablière|burger,budget
+pitaya|Pitaya Thaï Street Food|8 Route de la Sablière|asiatique,equilibre
+waffle|Waffle Factory|Route de la Sablière|budget
+storia|Storia Pizza|9 Route d'Allauch|pizza
+intemporel|L'Intemporel Pizzeria|1 Av. de Vienne|pizza
+everest|L'Everest Pizza|33 Av. de la Gare|pizza,budget
+snack-pomme|Snack de la Pomme|63 Av. Emmanuel Allard|burger,tacos,kebab
+fit-bar|Fit Bar|133 Route des Camoins|equilibre
+2j-sushi|2J Sushi|5 Route des Trois Lucs à la Valentine;13012|asiatique,equilibre
+envie-burger|L'Envie du Burger|1 Av. Jean Lombard|burger
+jawna|JAWNA Libanais|156 Bd de la Barasse|equilibre
+ogrills|O'GRILL'S Lombard|20 Av. Jean Lombard|tacos,burger,kebab
+bagel-corner|Bagel Corner|Route des Trois Lucs à la Valentine|equilibre,budget
+subway|Subway La Valentine|8 Route de la Sablière|burger,equilibre
+mi-sushi|Mi Sushi La Valentine|54 Rue de l'Audience|asiatique,equilibre
+pokawa|POKAWA|8 Route de la Sablière|equilibre
+mezzo|Mezzo Di Pasta|Centre Commercial La Valentine|pizza,budget
+babbo|Babbo Ristorante|207 Route des Trois Lucs|pizza
+iovino|Iovino Pizza|290 Route des Trois Lucs à la Valentine|pizza
+calice|Le Calice|146 Route de la Valentine|burger,budget
+grillade-pomme|Snack Grillade de la Pomme|31 Av. Emmanuel Allard|poulet,pizza,budget
+ovel-food|Ô-Vél-Food|130 Chemin de la Valbarelle|tacos,burger,kebab
+yolo-chicken|Yolo Hot Chicken|546 Bd Mireille Lauze|poulet,burger
+kiosque-nani|Kiosque Nani|160 Av. des Peintres Roux|burger,budget
+repere|Le Repère|207 Bd de Saint-Marcel|burger,kebab
+coba|Restaurant COBA|7 Montée Commandant de Robien|burger,pizza
+brasserie-11|La Brasserie du 11ème|28 Bd de Saint-Marcel|budget
+pebre|Le Pèbre d'Aï|22 Montée des Camoins|pizza
+sa-mesa|Sa Mesa Sarda|1 Bd Queirel;13010|pizza
+food-island|Food Island|16 Bd de Saint-Loup;13010|poulet,budget
+dar-janis|Dar Janis|80 Bd de Saint-Loup;13010|budget
+g-la-dalle|G LA DALLE Saint-Loup|123 Bd de Saint-Loup;13010|burger,poulet
+casa-mexicana|Casa Mexicana|90 Bd de Saint-Loup;13010|budget
+les-glaciers|Les Glaciers Français|Route de la Sablière|budget
+passe-temps|Au Passe Temps|20 Traverse de la Montre|burger,budget
+kasbar|Kasbar|20 Traverse de la Montre|resto
+canard-laque|Canard Laqué|67 Rue de l'Audience|asiatique
+bonne-heure|À la Bonne Heure|36 Route de la Valentine|pizza,resto
+columbus|Columbus Café & Co|Route de la Sablière|budget
+le-loft|Le Loft|117 Traverse de la Montre|resto
+vangelis|Vangelis Alter Bistro|50 Avenue César Boy|resto
+brasserie-valentine|La Brasserie de la Valentine|12 Route de la Valentine|resto
+carpe-diem|Carpe Diem|2 Rue Léon Bancal|resto
+insalata|In'Salata Bar|Route de la Sablière|equilibre,budget
+su-and-shi|Su and Shi|2 Montée de Saint-Menet|asiatique,equilibre
+jardin-clue|Au Jardin de la Clue|62 Chemin de la Clue|resto,equilibre
+b-banette|Boulangerie Banette|104 Bd de Saint-Marcel|boulangerie,budget
+b-fournil-sm|Fournil de Saint-Marcel|165 Bd de Saint-Marcel|boulangerie,budget
+b-daniel|Maison Daniel|73 Bd de Saint-Marcel|boulangerie
+b-allam|Maison Allam|92 Bd de la Barasse|boulangerie,budget
+b-antik|L'Atelier Antik|98 Bd de Saint-Marcel|boulangerie
+b-blachere|Marie Blachère|6 Route de la Sablière|boulangerie,budget
+b-paul|Boulangerie Paul|184 Route des Trois Lucs à la Valentine;13012|boulangerie
+b-moulin|Le Moulin de la Galette|Route de la Sablière|boulangerie,budget
+b-bec-fin|Au Bec Fin|281 Route des Trois Lucs à la Valentine|boulangerie
+b-ange|Boulangerie Ange|256 Route des Trois Lucs|boulangerie,budget
+b-camoins|Le Fournil des Camoins|111 Route des Camoins|boulangerie
+b-andreu|Banette Vincent Andreu|12 Avenue Vincent Andreu|boulangerie
+m-auchan|Auchan La Valentine|Route de la Sablière|magasin
+m-carrefour|Carrefour Contact Saint-Marcel|73 Bd de Saint-Marcel|magasin
+m-vival-sm|Vival Saint-Marcel|176 Bd de Saint-Marcel|magasin
+m-vival-pomme|Vival La Pomme|41 Avenue Emmanuel Allard|magasin
+m-intermarche|Intermarché Contact|15 Bd de la Cartonnerie|magasin
+m-grand-frais|Grand Frais La Valentine|6 Route de la Sablière|magasin
+m-lidl|Lidl|148 Av. des Peintres Roux;13012|magasin
+m-aldi|Aldi Saint-Marcel|Chemin de la Valbarelle|magasin
+m-biocoop|Biocoop|203 Route des Camoins|magasin,equilibre
+m-picard|Picard|32 Bd de la Pomme|magasin`;
+const R=DATA.split("\n").map(l=>{const[id,nom,a,c]=l.split("|"),[ad,cp]=a.split(";");return{id,nom,adresse:ad+", "+(cp||"13011")+" Marseille",cats:c.split(",")}});
+const NM={tacos:"Tacos",burger:"Burger",pizza:"Pizza",kebab:"Kebab",poulet:"Poulet",equilibre:"Sain",budget:"Petit budget",asiatique:"Asiatique",resto:"Restaurant",boulangerie:"Boulangerie",magasin:"Magasin"};
+const CH={...{tout:"Tout"},...NM,atester:"À tester",top:"4+",favoris:"Favoris"};
+const CR=[["gout","Goût"],["prix","Prix"],["quantite","Quantité"],["rapidite","Rapidité"],["accueil","Accueil"],["proprete","Propreté"]];
+const K={rev:"quiregale-reviews-v5",fav:"quiregale-favorites-v1",vis:"quiregale-visits-v1",adr:"quiregale-addr-v1",pl:"quiregale-plat-v1",geo:"quiregale-coords-v2",light:"quiregale-light",ph:"quiregale-photo-v1",tg:"quiregale-tags-v1",mm:"quiregale-memo-v1",menu:"quiregale-menu-v1",info:"quiregale-info-v1",wish:"quiregale-wish-v1",goal:"quiregale-goal-v1",diet:"quiregale-diet-v1"};
+const $=i=>document.getElementById(i);
+const rd=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch(e){return f}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const ini=r=>r.nom.replace(/[^A-Za-zÀ-ÿ0-9]/g,"").slice(0,2).toUpperCase();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let fav=rd(K.fav,[]),rev=rd(K.rev,{}),vis=rd(K.vis,[]),adr=rd(K.adr,{}),plat=rd(K.pl,{}),menu=rd(K.menu,{}),info=rd(K.info,{}),wish=rd(K.wish,[]),goal=rd(K.goal,0),photo=rd(K.ph,{}),tg=rd(K.tg,{}),memo=rd(K.mm,{}),diet=rd(K.diet,{});
+let cat="tout",cur=null,sc={},pos=null,hm,dm,dk,mk={};
+R.forEach(r=>{if(adr[r.id])r.adresse=adr[r.id]});
+const get=id=>R.find(r=>r.id===id);
+const avg=id=>{const s=rev[id]?.scores;if(!s)return null;const v=CR.map(c=>+s[c[0]]).filter(n=>n>=1);return v.length?v.reduce((a,b)=>a+b)/v.length:null};
+const tags=r=>r.cats.map(c=>`<span class="tag">${NM[c]}</span>`).join("")+(diet[r.id]||[]).map(k=>`<span class="tag">${DT[k]}</span>`).join("")+(tg[r.id]||[]).map(t=>`<span class="tag">#${esc(t)}</span>`).join("");
+const km=(a,b,c,d)=>{const t=x=>x*Math.PI/180,h=Math.sin(t(c-a)/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(t(d-b)/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+const dist=r=>pos&&r.lat?km(pos.lat,pos.lng,r.lat,r.lng):Infinity;
+const eur=n=>n.toFixed(2).replace(".",",")+" €";
+function toast(t){const e=$("toast");e.textContent=t;e.className="s";clearTimeout(toast.t);toast.t=setTimeout(()=>e.className="",3200)}
+
+/* NAVIGATION */
+function show(p){
+  ["home","detail","notes","set"].forEach(x=>$(x).hidden=x!==p);
+  document.querySelectorAll("nav .b").forEach(b=>b.classList.toggle("on",b.dataset.p===p));
+  scrollTo(0,0);
+  if(p==="home")setTimeout(()=>hm.invalidateSize(),100);
+  if(p==="detail")setTimeout(()=>dm.invalidateSize(),150);
+  if(p==="notes")renderNotes();
+  if(p==="set")renderChk();
+}
+document.querySelectorAll("nav .b").forEach(b=>b.onclick=()=>show(b.dataset.p));
+$("back").onclick=()=>show("home");
+
+/* GÉOLOCALISATION PRÉCISE : adresse, puis recherche de l'établissement autour */
+const C0=[43.295,5.475];
+async function nom(p){
+  const q=new URLSearchParams({format:"jsonv2",limit:"1",countrycodes:"fr",...p});
+  const res=await fetch("https://nominatim.openstreetmap.org/search?"+q);
+  await wait(1100);
+  if(!res.ok)throw 0;
+  const d=await res.json();
+  return d[0]?{lat:+d[0].lat,lng:+d[0].lon}:null;
+}
+const near=p=>p&&km(C0[0],C0[1],p.lat,p.lng)<=7;
+async function locate(r,early){
+  let b=null,p=null,err=false;
+  try{b=await nom({q:r.adresse});if(!near(b))b=null}catch(e){err=true}
+  if(b&&early)early(b);
+  try{
+    const c=b||{lat:C0[0],lng:C0[1]},d=.012;
+    p=await nom({q:r.nom+" Marseille",viewbox:[c.lng-d,c.lat+d,c.lng+d,c.lat-d].join(","),bounded:"1"});
+    if(p&&((b&&km(b.lat,b.lng,p.lat,p.lng)>1)||!near(p)))p=null;
+  }catch(e){err=true}
+  if(p)return{...p,src:"poi"};
+  if(b)return{...b,src:"adresse"};
+  return err?{err:true}:null;
+}
+function mark(r){
+  if(!r.lat)return;
+  if(mk[r.id]){mk[r.id].setLatLng([r.lat,r.lng]);return}
+  mk[r.id]=L.marker([r.lat,r.lng],{icon:L.divIcon({className:"",html:`<div class="mk">${esc(r.nom)}</div>`,iconSize:null,iconAnchor:[8,18]})}).addTo(hm).on("click",()=>openR(r.id));
+}
+async function geocode(){
+  const cache=rd(K.geo,{}),old=rd("quiregale-coordinates-v1",{});let n=0,errs=0;
+  R.forEach(r=>{const c=cache[r.id]&&!cache[r.id].fail?cache[r.id]:old[r.id];if(c&&c.lat){Object.assign(r,{lat:c.lat,lng:c.lng,src:c.src||"adresse"});mark(r)}});
+  render();
+  for(const r of R){
+    let c=cache[r.id];
+    if(!c||c.a!==r.adresse||(c.fail&&Date.now()-c.t>864e5)){
+      if(errs>=5)break;
+      const f=await locate(r,b=>{Object.assign(r,{lat:b.lat,lng:b.lng,src:"adresse"});mark(r)});
+      if(f&&f.err){errs++;n++;continue}
+      errs=0;
+      c=f?{...f,a:r.adresse}:{fail:true,a:r.adresse,t:Date.now()};
+      cache[r.id]=c;sv(K.geo,cache);
+    }
+    if(c.fail){if(!r.lat)r.src="introuvable"}else{Object.assign(r,{lat:c.lat,lng:c.lng,src:c.src});mark(r)}
+    $("ms").textContent=`Positions : ${++n}/${R.length}`;
+  }
+  const bad=R.filter(r=>r.src!=="poi").length;
+  $("ms").textContent=errs>=5?"Service de cartes (OpenStreetMap) injoignable : réessaie plus tard ou ouvre le fichier depuis un site web (https).":`${R.length-bad} établissements localisés précisément, ${bad} à vérifier (Réglages).`;
+  render();
+}
+
+/* LISTE */
+function visible(){
+  const q=$("q").value.trim().toLowerCase(),max=+$("dist").value,mode=$("sort").value;
+  return R.filter(r=>pass(r,q,max)).sort((a,b)=>{
+    if(mode==="prox"){const d=dist(a)-dist(b);if(d)return d}
+    if(mode==="az")return a.nom.localeCompare(b.nom,"fr");if(mode.startsWith("c:")){const k=mode.slice(2),x=+(rev[b.id]?.scores?.[k]||0)-+(rev[a.id]?.scores?.[k]||0);if(x)return x}if(mode==="vieux"){const x=lastT(a),y=lastT(b);if(x!==y)return x-y}if(mode==="prix"){const x=minP(a),y=minP(b);if(x!==y)return(x??1e9)-(y??1e9)}
+    const s=(avg(b.id)||0)-(avg(a.id)||0);
+    if(mode==="note"&&s)return s;
+    return (fav.includes(b.id)-fav.includes(a.id))||s||a.nom.localeCompare(b.nom,"fr");
+  });
+}
+function render(){pills();hero();stats();
+  const l=visible(),ids=new Set(l.map(r=>r.id));
+  $("cnt").textContent=l.length+" adresse"+(l.length>1?"s":"");
+  $("list").innerHTML=l.map(r=>{
+    const a=avg(r.id),d=dist(r),f=fav.includes(r.id);
+    return `<article class="card" data-id="${r.id}"><div class="row"><div class="av">${ini(r)}</div><div style="flex:1;min-width:0"><div class="nm">${f?"&#9829; ":""}${esc(r.nom)}${a===null?' <span class="tag">À tester</span>':a>=4.5?' <span class="tag">Top</span>':""}${bd(r)}</div>
+      <div class="mu">${esc(r.adresse)}</div>${lv(r)}${minP(r)!==null?`<div class="mu">menu dès ${est(r)?"~":""}${eur(minP(r))}</div>`:""}${d<Infinity?`<div class="mu">${d<1?Math.round(d*1000)+" m":d.toFixed(1)+" km"} · ${Math.max(1,Math.round(d*12))} min</div>`:""}${tags(r)}</div>
+      <b style="white-space:nowrap">${a===null?"—":""+a.toFixed(1)}</b></div>
+      <div class="acts"><button class="b" data-a="fav">${f?"Favori &#10003;":"Ajouter aux favoris"}</button><button class="b" data-a="open">Fiche</button><button class="b" data-a="go">Itinéraire</button><button class="b${cmp.includes(r.id)?" on":""}" data-a="cmp">${cmp.includes(r.id)?"Sélectionné":"Comparer"}</button><button class="b" data-a="wish">${wish.includes(r.id)?"Dans ma liste":"Plus tard"}</button></div></article>`;
+  }).join("")||'<p class="mu">Aucun résultat.</p>';
+  R.forEach(r=>{const m=mk[r.id];if(!m)return;const h=hm.hasLayer(m);if(ids.has(r.id)&&!h)m.addTo(hm);if(!ids.has(r.id)&&h)hm.removeLayer(m)});
+}
+$("q").oninput=render;$("sort").onchange=$("dist").onchange=()=>{
+  if(($("sort").value==="prox"||+$("dist").value)&&!pos){
+    navigator.geolocation?.getCurrentPosition(p=>{pos={lat:p.coords.latitude,lng:p.coords.longitude};render()},()=>{alert("Position refusée.");$("sort").value="";$("dist").value="0";render()});
+  }else render();
+};
+$("list").onclick=e=>{
+  const c=e.target.closest(".card");if(!c)return;
+  const id=c.dataset.id,a=e.target.closest("[data-a]")?.dataset.a;
+  if(a==="fav"){fav=fav.includes(id)?fav.filter(x=>x!==id):[...fav,id];sv(K.fav,fav);render()}
+  else if(a==="cmp")tcmp(id);else if(a==="wish")tw(id);else if(a==="go")go(id);else openR(id);
+};
+document.onkeydown=e=>{
+  if(e.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();show("home");$("q").focus()}
+  if(e.key==="Escape"&&!$("detail").hidden)show("home");
+};
+$("poll").onclick=()=>{
+  const l=visible().sort(()=>Math.random()-.5).slice(0,3);
+  if(l.length<2)return toast("Pas assez d'adresses avec ces filtres");
+  const t="On mange où ce midi ?\n"+l.map((r,i)=>["1⃣","2⃣","3⃣"][i]+" "+r.nom).join("\n")+"\nRépondez avec un chiffre !";
+  if(navigator.share)navigator.share({text:t}).catch(()=>{});else navigator.clipboard?.writeText(t).then(()=>toast("Sondage copié "));
+};
+function go(id){const r=get(id);window.open("https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(r.lat?r.lat+","+r.lng:r.nom+" "+r.adresse),"_blank","noopener")}
+
+/* FICHE */
+function openR(id){
+  const r=get(id);cur=id;pushRecent(id);cart=cart.filter(x=>x.id===id);
+  $("dn").textContent=r.nom;$("da").textContent=""+r.adresse;$("dt").innerHTML=tags(r);
+  $("form").innerHTML=CR.map(c=>`<div><b>${c[1]}</b><div class="st" data-k="${c[0]}">${[1,2,3,4,5].map(n=>`<button data-n="${n}">★</button>`).join("")}</div></div>`).join("");
+  sc={...(rev[id]?.scores||{})};CR.forEach(c=>stars(c[0]));
+  $("cm").value=rev[id]?.comment||"";$("pl").value=plat[id]||"";fillInfo();mnu();phR();$("tgi").value=(tg[id]||[]).join(", ");$("mmi").value=memo[id]||"";
+  detail();vlist();show("detail");
+  if(!dm){dm=L.map("dmap");L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"OpenStreetMap"}).addTo(dm)}
+  if(dk)dm.removeLayer(dk);dk=null;
+  if(r.lat){dm.setView([r.lat,r.lng],16);dk=L.marker([r.lat,r.lng]).addTo(dm)}else dm.setView(C0,12);
+  $("dloc").textContent=r.src==="poi"?"Position de l'établissement trouvée sur OpenStreetMap.":r.src==="adresse"?"Position déduite de l'adresse : à vérifier.":"Position introuvable : corrige l'adresse.";
+}
+function stars(k){document.querySelectorAll(`[data-k="${k}"] button`).forEach(b=>b.classList.toggle("a",+b.dataset.n<=(sc[k]||0)))}
+$("form").onclick=e=>{const b=e.target.closest("[data-n]");if(!b)return;const k=b.parentNode.dataset.k;sc[k]=+b.dataset.n;stars(k)};
+$("save").onclick=()=>{
+  if(CR.some(c=>!(sc[c[0]]>=1)))return toast("Note les six critères avant d'enregistrer");
+  rev[cur]={scores:{...sc},comment:$("cm").value.trim(),date:new Date().toISOString()};sv(K.rev,rev);
+  toast("Note enregistrée !");detail();render();
+};
+$("pl").oninput=()=>{const v=$("pl").value.trim();if(v)plat[cur]=v;else delete plat[cur];sv(K.pl,plat)};
+$("del").onclick=()=>{if(!rev[cur]||($("conf").checked&&!confirm("Supprimer cette évaluation ?")))return;delete rev[cur];sv(K.rev,rev);sc={};CR.forEach(c=>stars(c[0]));$("cm").value="";detail();render()};
+function detail(){
+  const a=avg(cur),s=rev[cur]?.scores;
+  $("dscore").textContent=a===null?"— / 5":a.toFixed(1)+" / 5";
+  $("dcrit").innerHTML=CR.map(c=>`<div class="rec"><span>${c[1]}</span><b>${s?s[c[0]]+"/5":"—"}</b></div>`).join("");
+  $("drev").innerHTML=rev[cur]?`<b>${a.toFixed(1)}/5</b> <span class="mu">${new Date(rev[cur].date).toLocaleDateString("fr-FR")}</span><p>${esc(rev[cur].comment||"Pas de commentaire.")}</p>${plat[cur]?`<p class="mu">${esc(plat[cur])}</p>`:""}`:'<p class="mu">Aucun avis pour le moment.</p>';
+}
+$("go").onclick=()=>go(cur);
+$("share").onclick=()=>{const r=get(cur),u=menu[cur]||[],t=r.nom+" — "+r.adresse+(info[cur]?.hr?"\n"+info[cur].hr:"")+(u.length?"\n"+u.map(m=>"• "+m.n+(m.p?" "+eur(m.p):"")).join("\n"):"");if(navigator.share)navigator.share({title:r.nom,text:t}).catch(()=>{});else navigator.clipboard?.writeText(t).then(()=>toast("Copié "))};
+$("fix").onclick=async()=>{
+  const r=get(cur),a=prompt("Adresse exacte de "+r.nom+" :",r.adresse);
+  if(!a||a.trim()===r.adresse)return;
+  r.adresse=a.trim();adr[cur]=r.adresse;sv(K.adr,adr);toast("Recherche de la position…");
+  const c0=await locate(r),c=c0&&!c0.err?c0:null,cache=rd(K.geo,{});
+  if(c){cache[cur]={...c,a:r.adresse};Object.assign(r,{lat:c.lat,lng:c.lng,src:c.src});mark(r)}else{cache[cur]={fail:true,a:r.adresse,t:Date.now()};r.src="introuvable"}
+  sv(K.geo,cache);openR(cur);render();toast(c?"Adresse mise à jour":"Adresse introuvable");
+};
+function vlist(){
+  const l=vis.filter(v=>v.id===cur).reverse(),t=l.reduce((a,v)=>a+(v.prix||0),0);
+  $("vlist").innerHTML=l.length?`<p class="mu">${l.length} visite${l.length>1?"s":""}${t?" · "+eur(t):""}</p>`+l.slice(0,5).map(v=>`<div class="rec"><span>${new Date(v.date).toLocaleDateString("fr-FR")}</span><b>${v.prix?eur(v.prix):"—"}</b></div>`).join("")+'<button class="b" id="undo" style="margin-top:8px">↩︎ Annuler la dernière</button>':'<p class="mu">Aucune visite enregistrée.</p>';
+  if($("undo"))$("undo").onclick=()=>{const i=vis.map(v=>v.id).lastIndexOf(cur);if(i>=0)vis.splice(i,1);sv(K.vis,vis);vlist()};
+}
+$("visit").onclick=()=>{
+  const p=parseFloat($("px").value.replace(",","."));
+  vis.push({id:cur,date:new Date().toISOString(),prix:p>=0?p:0,m:$("vm").value,w:$("vw").value.trim()});$("vw").value="";setTimeout(budgetCheck,1800);sv(K.vis,vis);$("px").value="";vlist();toast("Visite ajoutée");
+};
+
+/* MES NOTES */
+function renderNotes(){extra();extra2();
+  const now=new Date(),mo=vis.filter(v=>{const d=new Date(v.date);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()});
+  const cnt={};vis.forEach(v=>cnt[v.id]=(cnt[v.id]||0)+1);
+  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0],pv=vis.filter(v=>v.prix>0);
+  $("vstat").innerHTML=vis.length?`<div class="rec"><span>Sorties</span><b>${vis.length}</b></div><div class="rec"><span>Total dépensé</span><b>${eur(vis.reduce((a,v)=>a+(v.prix||0),0))}</b></div><div class="rec"><span>Prix moyen</span><b>${pv.length?eur(pv.reduce((a,v)=>a+v.prix,0)/pv.length):"—"}</b></div><div class="rec"><span>Ce mois-ci</span><b>${mo.length} sortie${mo.length>1?"s":""} · ${eur(mo.reduce((a,v)=>a+(v.prix||0),0))}</b></div><div class="rec"><span>Ton QG</span><b>${get(top[0])?esc(get(top[0]).nom)+" ("+top[1]+"×)":"—"}</b></div>`:'<p class="mu">Ajoute une visite depuis une fiche.</p>';
+  const done=R.filter(r=>avg(r.id)!==null).sort((a,b)=>avg(b.id)-avg(a.id));
+  $("podium").innerHTML=done.slice(0,3).map((r,i)=>`<div class="rec"><span>${["","",""][i]} <b>${esc(r.nom)}</b></span><b>${avg(r.id).toFixed(1)}/5</b></div>`).join("")||'<p class="mu">Note des restaurants pour voir ton podium.</p>';
+  $("allrev").innerHTML=done.map(r=>`<div class="rec"><span><b>${esc(r.nom)}</b><br><small>${esc(rev[r.id].comment||"Sans commentaire")}</small></span><button class="b" data-o="${r.id}">${avg(r.id).toFixed(1)}</button></div>`).join("")||'<p class="mu">Aucune note.</p>';
+  $("allfav").innerHTML=R.filter(r=>fav.includes(r.id)).map(r=>`<div class="rec"><span>${esc(r.nom)}</span><button class="b" data-o="${r.id}">Ouvrir</button></div>`).join("")||'<p class="mu">Aucun favori.</p>';
+}
+$("notes").onclick=e=>{const b=e.target.closest("[data-o]");if(b)openR(b.dataset.o)};
+
+/* RÉGLAGES */
+function renderChk(){
+  const l=R.filter(r=>r.src&&r.src!=="poi");
+  $("chk").innerHTML=l.map(r=>`<div class="rec"><span>${esc(r.nom)}<br><small class="mu">${esc(r.adresse)}</small></span><button class="b" data-o="${r.id}">${r.src==="adresse"?"Vérifier":"Corriger"}</button></div>`).join("")||'<p class="mu">Tout est localisé précisément </p>';
+}
+$("set").onclick=e=>{const b=e.target.closest("[data-o]");if(b)openR(b.dataset.o)};
+$("light").checked=rd(K.light,true);
+document.documentElement.classList.toggle("light",$("light").checked);
+$("light").onchange=()=>{sv(K.light,$("light").checked);document.documentElement.classList.toggle("light",$("light").checked)};
+$("exp").onclick=()=>{
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({reviews:rev,favorites:fav,visits:vis,plats:plat,adresses:adr,menus:menu,infos:info,wish,goal,diet,tags:tg,memo},null,2)],{type:"application/json"}));
+  a.download="quiregale-sauvegarde.json";a.click();sv("quiregale-lastbackup",Date.now());bkR();URL.revokeObjectURL(a.href);
+};
+$("imp").onclick=()=>$("file").click();
+$("file").onchange=async e=>{
+  try{
+    const d=JSON.parse(await e.target.files[0].text());
+    if(!confirm("Remplacer tes données actuelles par celles du fichier ?"))return;
+    rev=d.reviews||{};fav=d.favorites||[];vis=d.visits||[];plat=d.plats||{};adr=d.adresses||{};menu=d.menus||{};info=d.infos||{};wish=d.wish||[];goal=d.goal||0;diet=d.diet||{};sv(K.diet,diet);tg=d.tags||{};memo=d.memo||{};sv(K.tg,tg);sv(K.mm,memo);sv(K.menu,menu);sv(K.info,info);sv(K.wish,wish);sv(K.goal,goal);
+    sv(K.rev,rev);sv(K.fav,fav);sv(K.vis,vis);sv(K.pl,plat);sv(K.adr,adr);
+    R.forEach(r=>{if(adr[r.id])r.adresse=adr[r.id]});render();toast("Sauvegarde importée ");
+  }catch(x){alert("Fichier invalide.")}
+  e.target.value="";
+};
+$("clr").onclick=()=>{
+  if(!confirm("Effacer notes, favoris, visites et plats ?"))return;
+  rev={};fav=[];vis=[];plat={};[K.rev,K.fav,K.vis,K.pl].forEach(k=>sv(k,k===K.fav||k===K.vis?[]:{}));render();toast("Données effacées");
+};
+
+/* FILTRES, MENUS, INFOS, BUDGET */
+const GR={lieu:["resto","boulangerie","magasin"],cuisine:["tacos","burger","pizza","kebab","poulet","asiatique","equilibre"],plus:["budget","atester","top","favoris","visite","wish","menu","nonvisite","ouvert","halal","veggie","vegan","sg"]};
+const PL={budget:"Petit budget",atester:"À tester",top:"4+",favoris:"Favoris",visite:"Déjà visité",wish:"Ma liste",menu:"Menu renseigné",nonvisite:"Jamais visité",ouvert:"Ouvert maintenant",halal:"Halal",veggie:"Végétarien",vegan:"Vegan",sg:"Sans gluten"};
+const SUG={tacos:["Tacos M","Tacos L","Tacos XL","Menu tacos + boisson"],burger:["Burger seul","Menu burger","Menu enfant"],pizza:["Pizza margherita","Pizza 4 fromages","Menu midi pizza + boisson"],kebab:["Sandwich kebab","Assiette kebab","Menu kebab + frites + boisson"],poulet:["Menu tenders","Menu nuggets","Bucket"],asiatique:["Plateau sushi 12 pièces","Bol poké","Menu midi"],equilibre:["Salade composée","Bowl","Wrap"],boulangerie:["Sandwich","Formule sandwich + boisson + dessert","Croissant","Pain au chocolat","Pâtisserie","Part de pizza / quiche"],resto:["Plat du jour","Formule midi","Menu enfant"],magasin:["Sandwich","Boisson","Snack"]};
+let F=new Set(),maxP=0,minN=0;
+const minP=r=>{const p=list(r).map(m=>m.p).filter(x=>x>0);return p.length?Math.min(...p):null};
+const test=(k,r)=>k==="atester"?avg(r.id)===null:k==="top"?(avg(r.id)||0)>=4:k==="favoris"?fav.includes(r.id):k==="visite"?vis.some(v=>v.id===r.id):k==="wish"?wish.includes(r.id):k==="menu"?(menu[r.id]||[]).length>0:k==="nonvisite"?!vis.some(v=>v.id===r.id):k==="ouvert"?openNow(r)===true:DT[k]?(diet[r.id]||[]).includes(k):r.cats.includes(k);
+function pass(r,q,max){
+  for(const g of ["lieu","cuisine"]){const s=GR[g].filter(k=>F.has(k));if(s.length&&!s.some(k=>test(k,r)))return false}
+  if(GR.plus.some(k=>F.has(k)&&!test(k,r)))return false;
+  if(maxP){const m=minP(r);if(m===null||m>maxP)return false}if(minN&&(avg(r.id)||0)<minN)return false;
+  return (r.nom+" "+r.adresse+" "+r.cats.join(" ")+" "+(rev[r.id]?.comment||"")+" "+(plat[r.id]||"")+" "+(tg[r.id]||[]).join(" ")).toLowerCase().includes(q)&&(!max||!pos||dist(r)*1000<=max);
+}
+function pills(){
+  const n=F.size+(maxP?1:0)+(minN?1:0);
+  $("fbtn").textContent="Filtres"+(n?` (${n})`:"");
+  $("pills").innerHTML=[...F].map(k=>`<button class="b on" data-x="${k}">${NM[k]||PL[k]} ✕</button>`).join("")+(maxP?`<button class="b on" data-x="mp">Menu ≤ ${maxP} € ✕</button>`:"")+(minN?`<button class="b on" data-x="mn">Note ≥ ${minN} ✕</button>`:"");
+}
+const fcount=()=>$("fok").textContent="Voir "+visible().length+" résultat"+(visible().length>1?"s":"");
+function fpanel(){
+  const cb=(k,l)=>`<label class="fl"><input type="checkbox" data-f="${k}"${F.has(k)?" checked":""}> ${l}</label>`;
+  $("fbody").innerHTML=`<h3>Lieux</h3>${GR.lieu.map(k=>cb(k,NM[k])).join("")}<h3>Cuisine</h3>${GR.cuisine.map(k=>cb(k,NM[k])).join("")}<h3>Options (toutes doivent correspondre)</h3>${GR.plus.map(k=>cb(k,PL[k])).join("")}<h3>Menu à moins de <b id="mpv">${maxP||"—"}</b> €</h3><input type="range" id="mps" min="0" max="25" step="1" value="${maxP}" style="width:100%"><h3>Note minimum : <b id="mnv">${minN||"—"}</b></h3><input type="range" id="mns" min="0" max="5" step="0.5" value="${minN}" style="width:100%">`;
+  fcount();
+}
+$("fbtn").onclick=()=>{$("fm").hidden=false;fpanel()};
+$("fx").onclick=$("fok").onclick=()=>{$("fm").hidden=true};
+$("fm").onclick=e=>{if(e.target.id==="fm")$("fm").hidden=true};
+$("frs").onclick=()=>{F.clear();maxP=0;minN=0;render();fpanel()};
+$("fbody").onchange=e=>{const k=e.target.dataset.f;if(!k)return;if(e.target.checked)F.add(k);else F.delete(k);render();fcount()};
+$("fbody").oninput=e=>{if(e.target.id==="mps"){maxP=+e.target.value;$("mpv").textContent=maxP||"—"}else if(e.target.id==="mns"){minN=+e.target.value;$("mnv").textContent=minN||"—"}else return;render();fcount()};
+$("pills").onclick=e=>{const b=e.target.closest("[data-x]");if(!b)return;if(b.dataset.x==="mp")maxP=0;else if(b.dataset.x==="mn")minN=0;else F.delete(b.dataset.x);render()};
+function tw(id){wish=wish.includes(id)?wish.filter(x=>x!==id):[...wish,id];sv(K.wish,wish);toast(wish.includes(id)?"Ajouté à ta liste":"Retiré de ta liste");render();if(cur)fillInfo()}
+function mnu(){
+  const r=get(cur),u=menu[cur]||[],l=list(r),e=!u.length;
+  $("mnu").innerHTML=(e?'<p class="mu">Carte type avec des prix <b>indicatifs estimés (~)</b> : ce n\'est pas la vraie carte. Touche un prix pour le corriger.</p>':"")+l.map((m,i)=>`<div class="rec"><span>${esc(m.n)}</span><span><button class="b" data-mc="${i}" title="Ajouter au panier">+ Panier</button> <button class="b" data-me="${i}">${m.p?(e?"~":"")+eur(m.p):"—"}</button> ${e?"":`<button class="b" data-md="${i}">✕</button>`}</span></div>`).join("")+(e?'<div class="acts"><button class="g" data-mcopy="1">Utiliser comme mon menu</button></div>':"");
+  $("msug").innerHTML=[...new Set(r.cats.flatMap(c=>SUG[c]||[]))].slice(0,8).map(x=>`<button class="b" data-ms="${esc(x)}">${esc(x)}</button>`).join("");
+  cartR();
+}
+$("mbox").onclick=e=>{
+  const g=k=>e.target.closest("["+k+"]"),d=g("data-md"),x=g("data-ms"),c=g("data-mc"),m=g("data-me"),cp=g("data-mcopy");
+  const own=()=>{if(!(menu[cur]||[]).length)menu[cur]=defMenu(get(cur)).map(({n,p})=>({n,p}))};
+  if(cp){own();sv(K.menu,menu);mnu();render()}
+  if(d){menu[cur].splice(+d.dataset.md,1);sv(K.menu,menu);mnu();render()}
+  if(x){$("mn").value=x.dataset.ms;$("mp").focus()}
+  if(c){const it=list(get(cur))[+c.dataset.mc];cart.push({id:cur,n:it.n,p:it.p||0});cartR();toast(""+it.n)}
+  if(m){const i=+m.dataset.me,v=prompt("Nouveau prix (€) :",list(get(cur))[i].p||"");if(v===null)return;own();menu[cur][i].p=Math.max(0,parseFloat(String(v).replace(",","."))||0);sv(K.menu,menu);mnu();render()}
+};
+$("madd").onclick=()=>{
+  const n=$("mn").value.trim();if(!n)return toast("Donne un nom au plat ou menu");
+  const p=parseFloat($("mp").value.replace(",","."));
+  (menu[cur]=menu[cur]||[]).push({n,p:p>0?p:0});sv(K.menu,menu);$("mn").value="";$("mp").value="";mnu();render();
+};
+function fillInfo(){
+  const i=info[cur]||{};
+  $("ph").value=i.ph||"";$("hr").value=i.hr||"";$("call").hidden=!i.ph;$("call").href="tel:"+(i.ph||"");
+  $("wb").textContent=wish.includes(cur)?"Dans ma liste":"À tester plus tard";dtr();split();
+}
+$("ph").oninput=$("hr").oninput=()=>{info[cur]={ph:$("ph").value.trim(),hr:$("hr").value.trim()};sv(K.info,info);$("call").hidden=!info[cur].ph;$("call").href="tel:"+info[cur].ph;render()};
+$("wb").onclick=()=>tw(cur);
+function split(){const t=parseFloat($("spt").value),n=parseInt($("spn").value)||1;$("sr").textContent=t>0?"→ "+eur(t/n)+" / personne":""}
+$("spt").oninput=$("spn").oninput=split;
+function extra(){
+  const by={};vis.forEach(v=>{const r=get(v.id);if(r&&v.prix)by[r.cats[0]]=(by[r.cats[0]]||0)+v.prix});
+  const mx=Math.max(...Object.values(by),1);
+  $("cstat").innerHTML=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<div class="rec"><span style="width:120px">${NM[c]}</span><span style="flex:1;align-self:center"><div style="height:8px;border-radius:9px;background:linear-gradient(90deg,#b7802e,var(--lt));width:${v/mx*100}%"></div></span><b>${eur(v)}</b></div>`).join("")||'<p class="mu">Pas encore de dépenses.</p>';
+  const now=new Date(),m=vis.filter(v=>{const d=new Date(v.date);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()}).reduce((a,v)=>a+(v.prix||0),0);
+  $("gbar").innerHTML=goal?`<p>Ce mois-ci : <b>${eur(m)}</b> / ${eur(goal)}${m>goal?" dépassé":""}</p><div style="height:12px;border-radius:9px;background:#8883;overflow:hidden"><div style="height:100%;width:${Math.min(100,m/goal*100)}%;background:${m>goal?"#e5484d":"linear-gradient(90deg,#b7802e,var(--lt))"}"></div></div>`:'<p class="mu">Définis un budget mensuel dans Réglages.</p>';
+  $("wl").innerHTML=R.filter(r=>wish.includes(r.id)).map(r=>`<div class="rec"><span>${esc(r.nom)}</span><button class="b" data-o="${r.id}">Ouvrir</button></div>`).join("")||'<p class="mu">Ta liste est vide.</p>';
+}
+$("goal").value=goal||"";$("goal").oninput=()=>{goal=+$("goal").value||0;sv(K.goal,goal)};
+
+/* EFFETS, SUGGESTION DU JOUR, COMPARATEUR, PROFIL */
+const FOODS=["🍔","🍕","🌮","🌯","🥙","🍣","🍱","🍜","🍝","🍟","🌭","🥪","🥐","🥖","🧀","🍗","🍖","🥓","🥗","🍲","🍛","🥟","🍩","🍪","🍰","🧁","🍫","🍦","🥤","🍓","🍉","🍌","🍎","🥑","🌽","🥕","🍅","🍤","🍙","🧇","🥞","🍿"];
+const FACTS=["Le mot « döner » veut dire « qui tourne » en turc. ","Le miel ne se périme pratiquement jamais. ","Une tomate est botaniquement un fruit. ","Une banane est une baie… mais pas une fraise ! ","Le mot « sushi » désigne à l'origine le riz vinaigré, pas le poisson cru. ","Le croissant doit son nom à la lune. ","Une baguette « de tradition » ne contient que farine, eau, sel et levure ou levain. ","La pizza Margherita rendrait hommage à la reine Marguerite de Savoie. ","Le hamburger tire son nom de Hambourg, pas du jambon. ","Le wasabi hors du Japon est souvent du raifort coloré. ","Le chocolat vient des fèves de cacao. "];
+const MSG=["Le destin a parlé ","Ton ventre avait raison ","Tadaaa ! ","Ça sent bon par ici ","Allez, on y va ! "];
+const rf=()=>FOODS[Math.floor(Math.random()*FOODS.length)];
+$("mt").textContent=FOODS.join(" ")+"  "+FOODS.join(" ");
+for(let i=0;i<18;i++){const e=document.createElement("span");e.className="fl2";e.textContent=rf();e.style.cssText=`left:${Math.random()*100}vw;font-size:${28+Math.random()*34}px;animation-duration:${50+Math.random()*40}s;animation-delay:${-Math.random()*90}s`;document.body.appendChild(e)}
+document.addEventListener("click",e=>{
+  if(document.body.classList.contains("nofood")||e.target.closest("input,textarea,select"))return;
+  for(let i=0;i<3;i++){const f=document.createElement("span");f.className="pop";f.textContent=rf();f.style.left=e.clientX+"px";f.style.top=e.clientY+"px";f.style.setProperty("--dx",(Math.random()*120-60)+"px");document.body.appendChild(f);setTimeout(()=>f.remove(),1950)}
+});
+function confetti(){for(let i=0;i<36;i++){const e=document.createElement("span");e.className="cf";e.textContent=Math.random()<.2?"":rf();e.style.cssText=`left:${Math.random()*100}vw;animation-duration:${3+Math.random()*2}s;animation-delay:${Math.random()*.8}s`;document.body.appendChild(e);setTimeout(()=>e.remove(),6000)}}
+$("food").checked=rd("quiregale-food",false);document.body.classList.toggle("nofood",!$("food").checked);
+$("food").onchange=()=>{sv("quiregale-food",$("food").checked);document.body.classList.toggle("nofood",!$("food").checked)};
+$("conf").checked=rd("quiregale-conf",true);$("conf").onchange=()=>sv("quiregale-conf",$("conf").checked);
+$("cpt").checked=rd("quiregale-compact",false);document.body.classList.toggle("compact",$("cpt").checked);
+$("cpt").onchange=()=>{sv("quiregale-compact",$("cpt").checked);document.body.classList.toggle("compact",$("cpt").checked)};
+
+function reveal(p,kind){
+  if(kind==="flash"){const f=document.createElement("div");f.className="flash";f.innerHTML="<span>FLASH ! </span>";document.body.appendChild(f);setTimeout(()=>{f.remove();confetti();toast("Restaurant éclair → "+p.nom);openR(p.id)},2100);return}
+  if(kind==="hyper"){$("sm").innerHTML=`<div class="mc" style="text-align:center"><h2>Hypergamie </h2><img src="Hyper.webp" alt="Hypergamie" style="max-width:100%;max-height:60vh;border-radius:12px;background:#fff" onerror="this.replaceWith(Object.assign(document.createElement('p'),{textContent:'(image Hyper.webp introuvable)'}))"><p class="mu">(1 chance sur 100)</p><button class="g" id="smg">Bon d'accord, ${esc(p.nom)}</button></div>`;$("sm").hidden=false;$("smg").onclick=()=>{$("sm").hidden=true;openR(p.id)};return}
+  if(kind==="morts"){$("sm").innerHTML=`<div class="mc" style="text-align:center"><div style="font-size:70px"></div><h1>mange tes morts</h1><p class="mu">(1 chance sur 1000, bravo…)</p><button class="g" id="smg">Bon d'accord, ${esc(p.nom)}</button></div>`;$("sm").hidden=false;$("smg").onclick=()=>{$("sm").hidden=true;openR(p.id)};return}
+  let m=MSG[Math.floor(Math.random()*MSG.length)]+" → "+p.nom;
+  if(Math.random()<.25&&!p.cats.includes("boulangerie")){const bs=R.filter(x=>x.cats.includes("boulangerie"));m+=" · bonus dessert : "+bs[Math.floor(Math.random()*bs.length)].nom}
+  confetti();toast(m);setTimeout(()=>openR(p.id),2600);
+}
+$("rnd").onclick=()=>{
+  let l=visible();if(!l.length)return toast("Aucun restaurant avec ces filtres");
+  const nr=l.filter(r=>!vis.some(v=>v.id===r.id&&Date.now()-new Date(v.date)<6048e5));if(nr.length)l=nr;
+  const p=l[Math.floor(Math.random()*l.length)];let i=0;
+  const t=setInterval(()=>{toast(""+l[Math.floor(Math.random()*l.length)].nom);if(++i>10){clearInterval(t);const x=Math.random();reveal(p,x<.001?"morts":x<.002?"flash":x<.012?"hyper":null)}},230);
+};
+$("sm").onclick=e=>{if(e.target.id==="sm"||e.target.id==="xcm")$("sm").hidden=true};
+
+let ds=0,fi=Math.floor(Math.random()*FACTS.length);
+function daily(){const pool=R.filter(r=>!r.cats.includes("magasin")&&!r.cats.includes("boulangerie")),f=pool.filter(r=>avg(r.id)===null),l=f.length?f:pool;return l[(Math.floor(Date.now()/864e5)+ds)%l.length]}
+function hero(){
+  const h=new Date().getHours(),g=h<11?"Un petit creux ? Une boulangerie, ça dépanne ":h<14?"C'est l'heure de manger ":h<18?"Un petit goûter ? ":"Qu'est-ce qu'on mange ce soir ? ",r=daily();
+  $("hero").innerHTML=`<div><div class="hl" style="margin-top:0">SUGGESTION DU JOUR</div><p class="mu">${g}${bl()}</p><div class="row" style="justify-content:flex-start;gap:12px"><div class="av">${ini(r)}</div><div><div class="nm">${esc(r.nom)}</div><div class="mu">${esc(r.adresse)}</div></div></div>${tags(r)}<div class="acts"><button class="g" data-h="open">Voir la fiche</button><button class="b" data-h="go">Itinéraire</button><button class="b" data-h="next">Autre idée</button></div></div><div><div class="hl" style="margin-top:0">J'AI ENVIE DE…</div><div class="acts" style="margin-top:0">${[["budget","Pas cher"],["equilibre","Sain"],["atester","Du neuf"],["favoris","Favoris"],["proche","Près de moi"],["hasard","Hasard"]].map(([k,l])=>`<button class="b" data-q="${k}">${l}</button>`).join("")}</div></div><div><div class="hl" style="margin-top:0">LE SAVIEZ-VOUS ?</div><p class="mu" style="margin:0 0 8px">${FACTS[fi%FACTS.length]}</p><button class="b" data-h="fact" style="font-size:12px">Un autre fait</button>${rv()}</div>`;
+}
+$("hero").onclick=e=>{
+  const b=e.target.closest("[data-h],[data-q]");if(!b)return;const r=daily(),h=b.dataset.h,q=b.dataset.q;
+  if(h==="open")openR(r.id);if(h==="go")go(r.id);if(h==="next"){ds++;hero()}if(h==="fact"){fi++;hero()}
+  if(q==="hasard")$("rnd").click();
+  else if(q==="proche"){$("sort").value="prox";$("sort").dispatchEvent(new Event("change"))}
+  else if(q){F.clear();maxP=0;F.add(q);render();$("list").scrollIntoView({behavior:"smooth"})}
+};
+function stats(){$("stats").innerHTML=[[R.length,"adresses"],[Object.keys(rev).length,"notés"],[fav.length,"favoris"]].map(([n,l])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("")}
+
+const RK="quiregale-recent-v1";
+function pushRecent(id){sv(RK,[id,...rd(RK,[]).filter(x=>x!==id)].slice(0,6));renderRecent()}
+function renderRecent(){const l=rd(RK,[]).map(get).filter(Boolean);$("recent").innerHTML=l.length?'<span class="hl" style="margin:0">Récents</span>'+l.map(r=>`<button class="b" data-rc="${r.id}">${ini(r)} ${esc(r.nom)}</button>`).join(""):""}
+$("recent").onclick=e=>{const b=e.target.closest("[data-rc]");if(b)openR(b.dataset.rc)};
+
+let cmp=[];
+function tcmp(id){cmp=cmp.includes(id)?cmp.filter(x=>x!==id):[...cmp.slice(-1),id];render();cbar()}
+function cbar(){const b=$("cbar");b.hidden=!cmp.length;b.innerHTML=`<span>${cmp.length}/2</span><button class="g" id="dc"${cmp.length<2?" disabled":""}>Comparer</button><button class="b" id="xc">✕</button>`}
+$("cbar").onclick=e=>{if(e.target.id==="xc"){cmp=[];render();cbar()}if(e.target.id==="dc"&&cmp.length===2)showCmp()};
+function showCmp(){
+  const[a,b]=cmp.map(get),sa=rev[a.id]?.scores||{},sb=rev[b.id]?.scores||{};
+  const row=(l,x,y,f)=>{const w=x!=null&&y!=null&&x!==y?(x>y?0:1):-1;return `<tr><th>${l}</th><td class="${w===0?"win":""}">${x==null?"—":f(x)}</td><td class="${w===1?"win":""}">${y==null?"—":f(y)}</td></tr>`};
+  const dt=r=>{const d=dist(r);return d===Infinity?"—":d<1?Math.round(d*1000)+" m":d.toFixed(1)+" km"};
+  let t=`<tr><th></th><th>${esc(a.nom)}</th><th>${esc(b.nom)}</th></tr><tr><th>Adresse</th><td>${esc(a.adresse)}</td><td>${esc(b.adresse)}</td></tr><tr><th>Distance</th><td>${dt(a)}</td><td>${dt(b)}</td></tr><tr><th>Menu dès</th><td>${minP(a)==null?"—":eur(minP(a))}</td><td>${minP(b)==null?"—":eur(minP(b))}</td></tr>`+row("Note",avg(a.id),avg(b.id),v=>v.toFixed(1)+"/5");
+  CR.forEach(c=>t+=row(c[1],+sa[c[0]]||null,+sb[c[0]]||null,v=>v+"/5"));
+  $("sm").innerHTML=`<div class="mc"><button class="b" id="xcm">✕ Fermer</button><h2>Comparateur</h2><div style="overflow-x:auto"><table class="cmp">${t}</table></div><p class="mu">En vert : le meilleur des deux.</p></div>`;$("sm").hidden=false;
+}
+function extra2(){
+  const done=R.filter(r=>avg(r.id)!==null),n=done.length;
+  const lv=n>=40?"Légende du 11ᵉ":n>=25?"Critique gastronomique":n>=10?"Gourmet":n>=3?"Explorateur":"Débutant";
+  $("lvl").innerHTML=`<div class="nm">${lv}</div><div class="pg" style="margin:10px 0"><div style="width:${Math.round(n/R.length*100)}%"></div></div><p class="mu">${n} / ${R.length} adresses testées</p>`;
+  $("mcr").innerHTML=n?CR.map(c=>{const m=done.reduce((a,r)=>a+(+rev[r.id].scores[c[0]]||0),0)/n;return `<div class="rec"><span style="width:120px">${c[1]}</span><span style="flex:1;align-self:center"><div class="pg"><div style="width:${m*20}%"></div></div></span><b>${m.toFixed(1)}</b></div>`}).join(""):'<p class="mu">Pas encore de données.</p>';
+  $("rcd").innerHTML=n?CR.map(c=>{const b=[...done].sort((x,y)=>rev[y.id].scores[c[0]]-rev[x.id].scores[c[0]])[0];return `<div class="rec"><span>Top ${c[1]}</span><span>${esc(b.nom)} <b>${rev[b.id].scores[c[0]]}/5</b></span></div>`}).join(""):'<p class="mu">Note des restaurants pour voir tes records.</p>';
+}
+$("sfav").onclick=()=>{
+  if(!fav.length)return toast("Aucun favori à partager");
+  const t="Mes favoris QuiRégale :\n"+R.filter(r=>fav.includes(r.id)).map(r=>"• "+r.nom).join("\n");
+  if(navigator.share)navigator.share({text:t}).catch(()=>{});else navigator.clipboard?.writeText(t).then(()=>toast("Liste copiée "));
+};
+renderRecent();
+
+/* MENUS TYPES, PANIER, OUVERT, RÉGIMES, TROPHÉES */
+const TPL={tacos:[["Tacos M",6.5],["Tacos L",8],["Tacos XL",10],["Menu tacos + frites + boisson",9.5]],burger:[["Burger seul",6],["Menu burger + frites + boisson",9],["Menu enfant",5.5]],pizza:[["Pizza margherita",9],["Pizza 4 fromages",11],["Menu midi pizza + boisson",11]],kebab:[["Sandwich kebab",6.5],["Assiette kebab",10],["Menu kebab + frites + boisson",9]],poulet:[["Menu tenders",8.5],["Menu nuggets",7.5],["Bucket",18]],asiatique:[["Plateau sushi 12 pièces",12],["Bol poké",12],["Menu midi",14]],equilibre:[["Salade composée",8.5],["Bowl",10],["Wrap",7]],boulangerie:[["Croissant",1.2],["Pain au chocolat",1.3],["Sandwich",4.5],["Formule sandwich + boisson + dessert",7],["Part de pizza / quiche",3]],resto:[["Plat du jour",14],["Formule midi",17],["Menu enfant",9]],magasin:[["Sandwich",3.5],["Boisson",1.5],["Snack",2]]};
+const defMenu=r=>{const seen=new Set();return r.cats.flatMap(c=>TPL[c]||[]).filter(x=>!seen.has(x[0])&&seen.add(x[0])).slice(0,8).map(([n,p])=>({n,p,est:1}))};
+const list=r=>(menu[r.id]||[]).length?menu[r.id]:defMenu(r);
+const est=r=>!(menu[r.id]||[]).length;
+const DT={halal:"Halal",veggie:"Végétarien",vegan:"Vegan",sg:"Sans gluten"};
+let cart=[];
+function cartR(){
+  const l=cart.filter(x=>x.id===cur),t=l.reduce((a,x)=>a+x.p,0);
+  $("cart").innerHTML=l.length?`<h3>Mon panier</h3>${l.map(x=>`<div class="rec"><span>${esc(x.n)}</span><b>${x.p?eur(x.p):"—"}</b></div>`).join("")}<div class="rec"><b>Total</b><b>${eur(t)}</b></div><div class="acts"><button class="b" id="cc">Copier la commande</button><button class="b" id="cx">Vider</button><button class="g" id="cv">Enregistrer comme visite</button></div>`:"";
+}
+$("cart").onclick=e=>{
+  const l=cart.filter(x=>x.id===cur),t=l.reduce((a,x)=>a+x.p,0);
+  if(e.target.id==="cx"){cart=cart.filter(x=>x.id!==cur);cartR()}
+  if(e.target.id==="cc"){const tx=""+get(cur).nom+"\n"+l.map(x=>"• "+x.n).join("\n")+"\nTotal : "+eur(t);if(navigator.share)navigator.share({text:tx}).catch(()=>{});else navigator.clipboard?.writeText(tx).then(()=>toast("Commande copiée "))}
+  if(e.target.id==="cv"){vis.push({id:cur,date:new Date().toISOString(),prix:t});sv(K.vis,vis);cart=cart.filter(x=>x.id!==cur);cartR();vlist();render();toast("Visite enregistrée : "+eur(t))}
+};
+function openNow(r){
+  const h=(info[r.id]||{}).hr;if(!h)return null;
+  const m=h.match(/(\d{1,2})\s*h?\s*(\d{2})?\s*[-–à]\s*(\d{1,2})\s*h?\s*(\d{2})?/i);if(!m)return null;
+  const a=+m[1]*60+(+m[2]||0),b=+m[3]*60+(+m[4]||0),d=new Date(),n=d.getHours()*60+d.getMinutes();
+  return b>a?n>=a&&n<b:n>=a||n<b;
+}
+const bd=r=>{const o=openNow(r);return o===null?"":o?' <span class="tag" style="color:#3fb97a">Ouvert</span>':' <span class="tag" style="color:#e5484d">Fermé</span>'};
+const lv=r=>{const d=vis.filter(v=>v.id===r.id).map(v=>+new Date(v.date));if(!d.length)return"";const j=Math.floor((Date.now()-Math.max(...d))/864e5);return `<div class="mu">${j?"dernière visite il y a "+j+" j":"visité aujourd'hui"}${pv(r)}</div>`};
+const msum=()=>{const n=new Date();return vis.filter(v=>{const d=new Date(v.date);return d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear()}).reduce((a,v)=>a+(v.prix||0),0)};
+const bl=()=>goal?`<br>Il te reste <b>${eur(Math.max(0,goal-msum()))}</b> ce mois-ci`:"";
+function dtr(){$("dtg").innerHTML='<span class="mu">Régime :</span>'+Object.entries(DT).map(([k,l])=>`<button class="b${(diet[cur]||[]).includes(k)?" on":""}" data-dt="${k}">${l}</button>`).join("")}
+$("dtg").onclick=e=>{const b=e.target.closest("[data-dt]");if(!b)return;const a=diet[cur]||[],k=b.dataset.dt;diet[cur]=a.includes(k)?a.filter(x=>x!==k):[...a,k];sv(K.diet,diet);dtr();render()};
+const _x2=extra2;
+extra2=function(){
+  _x2();
+  const bk=new Set(vis.map(v=>get(v.id)).filter(r=>r&&r.cats.includes("boulangerie")).map(r=>r.id)).size,n=R.filter(r=>avg(r.id)!==null).length;
+  const AC=[["Première note",n>=1],["5 adresses notées",n>=5],["10 adresses notées",n>=10],["5 favoris",fav.length>=5],["3 boulangeries visitées",bk>=3],["10 sorties",vis.length>=10],["Budget respecté ce mois",goal>0&&vis.length>0&&msum()<=goal],["5 menus renseignés",Object.values(menu).filter(x=>x.length).length>=5],["5 adresses en liste",wish.length>=5]];
+  const dn=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"],c=[0,0,0,0,0,0,0];vis.forEach(v=>c[new Date(v.date).getDay()]++);
+  $("ach").innerHTML=(vis.length?`<p class="mu">Jour de sortie favori : <b>${dn[c.indexOf(Math.max(...c))]}</b></p>`:"")+AC.map(([l,ok])=>`<span class="tag" style="font-size:13px;padding:7px 11px;${ok?"":"opacity:.35"}">${ok?"&#10003;":"&#9675;"} ${l}</span>`).join("");
+};
+$("csv").onclick=()=>{
+  const rows=[["date","adresse","prix"],...vis.map(v=>[v.date.slice(0,10),(get(v.id)||{nom:v.id}).nom.replace(/;/g," "),v.prix||0])];
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+rows.map(r=>r.join(";")).join("\n")],{type:"text/csv"}));a.download="quiregale-visites.csv";a.click();URL.revokeObjectURL(a.href);
+};
+
+/* PHOTOS, PAUSE, QUI PAIE, DÉFIS, HISTORIQUE, RACCOURCIS */
+const lastT=r=>Math.max(0,...vis.filter(v=>v.id===r.id).map(v=>+new Date(v.date)));
+const rv=()=>{
+  const last={};vis.forEach(v=>last[v.id]=Math.max(last[v.id]||0,+new Date(v.date)));
+  const o=Object.entries(last).filter(([id,t])=>Date.now()-t>12096e5&&get(id)).sort((a,b)=>a[1]-b[1])[0];
+  return o?`<div class="hl">ÇA FAIT LONGTEMPS</div><p class="mu" style="margin:0 0 6px">${esc(get(o[0]).nom)} · ${Math.floor((Date.now()-o[1])/864e5)} jours</p><button class="b" data-rc="${o[0]}" style="font-size:12px">Revoir la fiche</button>`:"";
+};
+$("hero").addEventListener("click",e=>{const b=e.target.closest("[data-rc]");if(b)openR(b.dataset.rc)});
+function phR(){$("ph2").innerHTML=photo[cur]?`<img src="${photo[cur]}" alt="" style="max-width:100%;border-radius:12px;margin:8px 0;display:block"><button class="b" id="pdel">Retirer la photo</button>`:""}
+$("pbtn").onclick=()=>$("pfile").click();
+$("pfile").onchange=e=>{
+  const f=e.target.files[0];if(!f)return;const im=new Image();
+  im.onload=()=>{
+    const c=document.createElement("canvas"),k=Math.min(1,320/Math.max(im.width,im.height));
+    c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+    photo[cur]=c.toDataURL("image/jpeg",.6);
+    try{localStorage.setItem(K.ph,JSON.stringify(photo))}catch(x){delete photo[cur];toast("Stockage plein : photo non enregistrée")}
+    phR();
+  };
+  im.src=URL.createObjectURL(f);e.target.value="";
+};
+$("ph2").onclick=e=>{if(e.target.id==="pdel"){delete photo[cur];sv(K.ph,photo);phR()}};
+
+$("rush").onclick=()=>{F.add("budget");$("sort").value="prox";$("sort").dispatchEvent(new Event("change"));render();toast("Midi pressé : petit budget, les plus proches d'abord")};
+
+$("payer").onclick=()=>{
+  $("sm").innerHTML=`<div class="mc" style="text-align:center"><h2>Qui paie ?</h2><input id="pn" style="width:100%" value="${esc(localStorage.getItem("qr-names")||"")}" placeholder="Prénoms séparés par des virgules"><div class="acts" style="justify-content:center"><button class="g" id="pg">Tirer au sort</button><button class="b" id="xcm">Fermer</button></div><div class="nm" id="pr" style="font-size:30px;margin-top:14px"></div></div>`;
+  $("sm").hidden=false;
+  $("pg").onclick=()=>{
+    const n=$("pn").value.split(",").map(x=>x.trim()).filter(Boolean);if(n.length<2)return toast("Mets au moins 2 prénoms");
+    localStorage.setItem("qr-names",$("pn").value);let i=0;
+    const t=setInterval(()=>{$("pr").textContent=n[Math.floor(Math.random()*n.length)];if(++i>15){clearInterval(t);$("pr").textContent=""+$("pr").textContent+" paie !";confetti()}},90);
+  };
+};
+
+let tEnd=0,tI=0;
+function tick(){
+  const s=Math.max(0,Math.round((tEnd-Date.now())/1000));
+  $("tp").textContent=""+Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+  if(!s){clearInterval(tI);$("tp").hidden=true;navigator.vibrate?.([300,200,300]);toast("Fin de pause !");alert("Fin de pause, retour en cours !")}
+}
+$("tmr").onclick=()=>{
+  $("sm").innerHTML=`<div class="mc" style="text-align:center"><h2>Minuteur de pause</h2><div class="acts" style="justify-content:center">${[20,30,45,60].map(m=>`<button class="g" data-t="${m}">${m} min</button>`).join("")}</div><div class="acts" style="justify-content:center"><button class="b" id="xcm">Fermer</button></div></div>`;
+  $("sm").hidden=false;
+};
+$("sm").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;tEnd=Date.now()+b.dataset.t*6e4;clearInterval(tI);tI=setInterval(tick,1000);$("tp").hidden=false;tick();$("sm").hidden=true;toast("Pause de "+b.dataset.t+" min lancée")});
+$("tp").onclick=()=>{if(confirm("Arrêter le minuteur ?")){clearInterval(tI);$("tp").hidden=true}};
+
+const _x3=extra2;
+extra2=function(){
+  _x3();
+  const now=Date.now(),wk=now-6048e5,wv=vis.filter(v=>+new Date(v.date)>=wk);
+  const first=new Set(wv.filter(v=>!vis.some(o=>o.id===v.id&&+new Date(o.date)<wk)).map(v=>v.id)).size;
+  const CH2=[["Teste 2 nouvelles adresses",first,2],["Passe dans une boulangerie",wv.filter(v=>get(v.id)?.cats.includes("boulangerie")).length,1],["Note 3 adresses",Object.values(rev).filter(x=>+new Date(x.date)>=wk).length,3],["Reste sous 40 € cette semaine",wv.length&&wv.reduce((a,v)=>a+(v.prix||0),0)<=40?1:0,1]];
+  $("chal").innerHTML=CH2.map(([l,n,t])=>`<div class="rec"><span>${n>=t?"&#10003;":"&#9675;"} ${l}</span><b>${Math.min(n,t)}/${t}</b></div>`).join("");
+  const tc=Object.keys(NM).map(c=>{const l=R.filter(r=>r.cats.includes(c)&&avg(r.id)!==null).sort((a,b)=>avg(b.id)-avg(a.id));return l[0]?`<div class="rec"><span>${NM[c]}</span><span>${esc(l[0].nom)} <b>${avg(l[0].id).toFixed(1)}/5</b></span></div>`:""}).join("");
+  $("topc").innerHTML=tc||'<p class="mu">Note des adresses pour voir ton top par type.</p>';
+  const ms=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);ms.push([d.toLocaleDateString("fr-FR",{month:"short"}),vis.filter(v=>{const x=new Date(v.date);return x.getMonth()===d.getMonth()&&x.getFullYear()===d.getFullYear()}).reduce((a,v)=>a+(v.prix||0),0)])}
+  const mx=Math.max(...ms.map(m=>m[1]),1);
+  $("mois").innerHTML=ms.map(([l,v])=>`<div class="rec"><span style="width:60px">${l}</span><span style="flex:1;align-self:center"><div class="pg"><div style="width:${v/mx*100}%"></div></div></span><b>${eur(v)}</b></div>`).join("");
+  $("hist").innerHTML=vis.length?vis.map((v,i)=>({v,i})).reverse().slice(0,30).map(({v,i})=>`<div class="rec"><span>${new Date(v.date).toLocaleDateString("fr-FR")} · ${esc((get(v.id)||{nom:v.id}).nom)}${v.m?" · "+v.m:""}${v.w?" · avec "+esc(v.w):""}</span><span><b>${v.prix?eur(v.prix):"—"}</b> <button class="b" data-vd="${i}">✕</button></span></div>`).join(""):'<p class="mu">Aucune visite.</p>';
+};
+$("hist").onclick=e=>{const b=e.target.closest("[data-vd]");if(!b)return;vis.splice(+b.dataset.vd,1);sv(K.vis,vis);renderNotes();render()};
+
+$("help").onclick=()=>{$("sm").innerHTML='<div class="mc"><h2>Raccourcis</h2><div class="rec"><span>/</span><b>Rechercher</b></div><div class="rec"><span>R</span><b>Surprends-moi</b></div><div class="rec"><span>F</span><b>Filtres</b></div><div class="rec"><span>G</span><b>Accueil</b></div><div class="rec"><span>N</span><b>Mes notes</b></div><div class="rec"><span>Échap</span><b>Retour / fermer</b></div><button class="b" id="xcm" style="margin-top:12px">Fermer</button></div>';$("sm").hidden=false};
+document.addEventListener("keydown",e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+  const k=e.key.toLowerCase();
+  if(k==="r")$("rnd").click();else if(k==="f")$("fbtn").click();else if(k==="g")show("home");else if(k==="n")show("notes");else if(k==="?")$("help").click();
+  else if(e.key==="Escape"){$("sm").hidden=true;$("fm").hidden=true}
+});
+
+/* FONCTIONS SUPPLÉMENTAIRES */
+CR.forEach(c=>$("sort").add(new Option("Meilleur : "+c[1],"c:"+c[0])));
+const pv=r=>{const l=vis.filter(v=>v.id===r.id&&v.prix>0);return l.length?" · moyenne "+eur(l.reduce((a,v)=>a+v.prix,0)/l.length):""};
+function budgetCheck(){if(!goal)return;const r=msum()/goal;if(r>=1)toast("Budget mensuel dépassé");else if(r>=.8)toast("Attention : "+Math.round(r*100)+" % du budget du mois utilisé")}
+$("tgi").oninput=()=>{const l=$("tgi").value.split(",").map(x=>x.trim()).filter(Boolean);if(l.length)tg[cur]=l;else delete tg[cur];sv(K.tg,tg)};
+$("tgi").onchange=render;
+$("mmi").oninput=()=>{if($("mmi").value.trim())memo[cur]=$("mmi").value;else delete memo[cur];sv(K.mm,memo)};
+$("cpa").onclick=()=>navigator.clipboard?.writeText(get(cur).adresse).then(()=>toast("Adresse copiée"));
+$("wz").onclick=()=>{const r=get(cur);window.open(r.lat?`https://waze.com/ul?ll=${r.lat},${r.lng}&navigate=yes`:`https://waze.com/ul?q=${encodeURIComponent(r.nom+" "+r.adresse)}&navigate=yes`,"_blank","noopener")};
+$("prt").onclick=()=>print();
+$("gridv").checked=rd("quiregale-grid",false);document.body.classList.toggle("grid",$("gridv").checked);
+$("gridv").onchange=()=>{sv("quiregale-grid",$("gridv").checked);document.body.classList.toggle("grid",$("gridv").checked)};
+$("fs").value=rd("quiregale-fs",15);document.body.style.fontSize=$("fs").value+"px";
+$("fs").onchange=()=>{sv("quiregale-fs",$("fs").value);document.body.style.fontSize=$("fs").value+"px"};
+function bkR(){const t=rd("quiregale-lastbackup",0),j=t?Math.floor((Date.now()-t)/864e5):null;$("bk").textContent=j===null?"Aucune sauvegarde effectuée : pense à exporter tes données.":"Dernière sauvegarde : "+(j?"il y a "+j+" jours":"aujourd'hui")+(j>30?" (pense à en refaire une).":".")}
+bkR();
+const _x4=extra2;
+extra2=function(){
+  _x4();
+  const b=[0,0,0,0,0];R.forEach(r=>{const a=avg(r.id);if(a!==null)b[Math.min(4,Math.max(0,Math.round(a)-1))]++});
+  const mx=Math.max(...b,1),rp={},wc={};
+  vis.forEach(v=>{if(v.m)rp[v.m]=(rp[v.m]||0)+1;if(v.w)v.w.split(",").forEach(x=>{x=x.trim();if(x)wc[x]=(wc[x]||0)+1})});
+  $("histo").innerHTML=b.map((n,i)=>`<div class="rec"><span style="width:90px">${i+1} étoile${i?"s":""}</span><span style="flex:1;align-self:center"><div class="pg"><div style="width:${n/mx*100}%"></div></div></span><b>${n}</b></div>`).join("")+(Object.keys(rp).length?`<p class="mu">Repas : ${Object.entries(rp).map(([k,v])=>k+" "+v).join(" · ")}</p>`:"")+(Object.keys(wc).length?`<p class="mu">Avec qui : ${Object.entries(wc).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>esc(k)+" ("+v+")").join(", ")}</p>`:"");
+};
+
+/* DÉMARRAGE */
+hm=L.map("map").setView(C0,13);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(hm);
+render();geocode();
+</script>
+</body>
+</html>
