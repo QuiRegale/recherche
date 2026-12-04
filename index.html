@@ -1178,6 +1178,89 @@ $("tsearch").oninput=()=>{const q=$("tsearch").value.trim().toLowerCase();zone.q
 $("sm").addEventListener("click",e=>{if(e.target.closest("[data-back]")){$("sm").hidden=true;$("fbtn").click()}});
 $("box50").remove();
 })();
+
+/* 100 FONCTIONS, SÉRIE 2 */
+(()=>{
+const show=(t,h)=>{$("sm").innerHTML=`<div class="mc"><h2>${t}</h2>${h}<div class="acts"><button class="b" data-back="1">← Filtres et outils</button><button class="b" id="xcm">Fermer</button></div></div>`;$("sm").hidden=false};
+const num=x=>Number.isFinite(x)?String(Math.round(x*100)/100).replace(".",","):"Calcul impossible";
+// question|bonne réponse|fausse|fausse
+const quiz=`Que veut dire CPU ?|Processeur central|Carte d'alimentation|Port USB
+Que veut dire GPU ?|Processeur graphique|Pilote général|Port universel
+Que veut dire RAM ?|Mémoire vive|Disque dur|Carte réseau
+Que veut dire SSD ?|Disque à mémoire flash|Écran haute définition|Serveur de secours
+Combien de bits dans un octet ?|8|10|16
+Que vaut 1010 en binaire ?|10|12|5
+Que vaut F en hexadécimal ?|15|16|14
+Unité de la résistance ?|Ohm|Volt|Watt
+Unité de la tension ?|Volt|Ampère|Joule
+Unité du courant ?|Ampère|Ohm|Hertz
+Unité de la puissance ?|Watt|Volt|Farad
+Unité de la capacité d'un condensateur ?|Farad|Henry|Ohm
+Unité de la fréquence ?|Hertz|Pascal|Newton
+Que veut dire LED ?|Diode électroluminescente|Lampe électrique digitale|Ligne de données
+À quoi sert un fusible ?|Couper en cas de surintensité|Augmenter la tension|Stocker l'énergie
+Que fait un routeur ?|Il relie des réseaux|Il refroidit le PC|Il imprime
+Que veut dire HTML ?|Langage de balisage hypertexte|Haute mémoire locale|Hébergeur de liens
+À quoi sert le CSS ?|La mise en forme|La base de données|L'alimentation
+Un système d'exploitation ?|Linux|HTML|HDMI
+Que transporte un câble HDMI ?|Image et son|Seulement le courant|Seulement internet
+Que veut dire Wi-Fi côté usage ?|Réseau sans fil|Câble fibre|Port série
+Le port Ethernet sert à…|Un réseau câblé|Brancher un micro|Charger une pile
+Quel composant stocke une charge ?|Condensateur|Résistance|Interrupteur
+Que laisse passer une diode ?|Le courant dans un sens|Le courant dans les deux sens|Aucun courant
+Le courant du secteur en France est…|Alternatif|Continu|Statique
+Une pile fournit un courant…|Continu|Alternatif|Nul
+Fréquence du secteur en France ?|50 Hz|60 Hz|100 Hz
+Que fait Ctrl+Z ?|Annuler|Copier|Fermer
+Que fait Ctrl+S ?|Enregistrer|Sélectionner tout|Supprimer
+Un hameçonnage, c'est…|Un piège pour voler des infos|Un type de câble|Une mise à jour
+Le cadenas https indique…|Une connexion chiffrée|Un site forcément honnête|Un site hors ligne
+Que fait un pare-feu ?|Il filtre le réseau|Il refroidit|Il compresse les photos
+Un pixel est…|Un point d'image|Une unité de son|Un virus
+RVB signifie…|Rouge vert bleu|Réseau virtuel binaire|Rapide, vif, bref
+La carte mère sert à…|Relier les composants|Afficher l'image seule|Stocker l'encre
+La pâte thermique sert à…|Transférer la chaleur|Coller la carte|Isoler le son
+Un algorithme est…|Une suite d'instructions|Un écran|Une batterie
+Python est…|Un langage de programmation|Un navigateur|Un processeur
+Une adresse IP identifie…|Un appareil sur un réseau|Un fichier photo|Un clavier
+Le BIOS ou UEFI sert à…|Démarrer l'ordinateur|Retoucher des images|Envoyer des mails`.split("\n").map((l,i)=>{const[q,...r]=l.split("|");return["Quiz "+(i+1)+" : "+q,()=>{const o=r.map((t,j)=>({t,ok:!j})).sort(()=>Math.random()-.5);show(q,`<div class="acts">${o.map(x=>`<button class="b" data-qz="${x.ok?1:0}">${x.t}</button>`).join("")}</div><p class="nm" id="qres"></p>`);$("sm").querySelectorAll("[data-qz]").forEach(b=>b.onclick=()=>$("qres").textContent=b.dataset.qz==="1"?"Bonne réponse !":"Raté, c'était : "+r[0])}]});
+const C=(n,labels,f,u="")=>[n,()=>{show(n,labels.map((l,i)=>`<p>${l}<br><input type="number" step="any" id="d${i}"></p>`).join("")+'<button class="g" id="dgo">Calculer</button><p class="nm" id="dres"></p>');$("dgo").onclick=()=>{const v=labels.map((l,i)=>parseFloat($("d"+i).value));if(v.some(isNaN))return $("dres").textContent="Remplis toutes les cases";const x=f(...v);$("dres").textContent=typeof x==="string"?x:num(x)+" "+u}}];
+const calc=[
+C("Puissance électrique",["Tension (V)","Courant (A)"],(u,i)=>u*i,"W"),C("Tension (U = R × I)",["Résistance (Ω)","Courant (A)"],(r,i)=>r*i,"V"),C("Résistance (R = U / I)",["Tension (V)","Courant (A)"],(u,i)=>u/i,"Ω"),C("Résistances en série",["R1 (Ω)","R2 (Ω)"],(a,b)=>a+b,"Ω"),C("Résistances en parallèle",["R1 (Ω)","R2 (Ω)"],(a,b)=>a*b/(a+b),"Ω"),C("Résistance pour une LED",["Tension source (V)","Tension LED (V)","Courant (mA)"],(s,l,i)=>(s-l)/(i/1000),"Ω"),C("Énergie consommée",["Puissance (W)","Durée (h)"],(p,h)=>p*h/1000,"kWh"),C("Coût en électricité",["Puissance (W)","Durée (h)","Prix du kWh (€)"],(p,h,e)=>p*h/1000*e,"€"),C("Autonomie d'une batterie",["Capacité (mAh)","Consommation (mA)"],(c,i)=>c/i,"h"),C("Période d'un signal",["Fréquence (Hz)"],f=>1000/f,"ms"),
+["Décimal en binaire",null,2],["Décimal en hexadécimal",null,16],
+C("Pixels d'un écran",["Largeur (px)","Hauteur (px)"],(l,h)=>l*h/1e6,"millions de pixels"),C("Densité d'écran",["Largeur (px)","Hauteur (px)","Diagonale (pouces)"],(l,h,d)=>Math.hypot(l,h)/d,"ppp"),C("Photos qui tiennent",["Espace libre (Go)","Taille d'une photo (Mo)"],(g,m)=>Math.floor(g*1000/m),"photos"),C("Taille d'une vidéo",["Débit (Mbit/s)","Durée (min)"],(d,m)=>d*m*60/8,"Mo"),
+C("Moyenne de 3 notes",["Note 1","Note 2","Note 3"],(a,b,c)=>(a+b+c)/3),C("Pourcentage",["Partie","Total"],(a,t)=>a/t*100,"%"),C("Pourboire",["Addition (€)","Pourboire (%)"],(a,p)=>a*p/100,"€"),C("Prix au kilo",["Prix (€)","Poids (g)"],(p,g)=>p/g*1000,"€/kg"),C("Prix au litre",["Prix (€)","Volume (cl)"],(p,c)=>p/c*100,"€/L"),C("Budget par jour",["Argent restant (€)","Jours restants"],(a,j)=>a/j,"€/jour"),C("Coût sur une année scolaire",["Prix d'un repas (€)","Repas par semaine"],(p,n)=>p*n*36,"€ (36 semaines)"),C("Vitesse moyenne",["Distance (km)","Durée (min)"],(d,m)=>d/m*60,"km/h"),C("Heure limite pour commander",["Pause (min)","Trajet aller-retour (min)","Temps pour manger (min)"],(p,t,m)=>p-t-m,"min disponibles pour attendre")
+].map(x=>x[1]!==null?x:[x[0],()=>{show(x[0],'<input type="number" min="0" step="1" id="bn" placeholder="Nombre entier"><p class="nm" id="br"></p>');$("bn").oninput=()=>{const v=parseInt($("bn").value);$("br").textContent=v>=0?v.toString(x[2]).toUpperCase():""}}]);
+const lists=`Avant de partir manger=Argent ou carte,Téléphone,Clés,Heure de retour
+Pique-nique=Boisson,Serviettes,Sac poubelle,Couverts
+Anniversaire au resto=Réserver,Prévenir les invités,Gâteau,Cadeau
+Monter un PC=Processeur,Carte mère,Mémoire,Stockage,Alimentation,Boîtier
+Nettoyer un clavier=Débrancher,Retourner et secouer,Chiffon doux,Laisser sécher
+Sécuriser un compte=Mot de passe unique,Double authentification,E-mail de secours à jour
+Sauvegarder ses données=Choisir les fichiers,Copier ailleurs,Vérifier la copie
+PC lent=Redémarrer,Fermer les programmes inutiles,Libérer de la place,Mettre à jour
+Wi-Fi en panne=Vérifier le mode avion,Redémarrer la box,Se rapprocher,Oublier puis rejoindre le réseau
+Atelier électronique=Alimentation coupée,Plan du circuit,Composants triés,Multimètre
+Avant un exposé=Support prêt,Câble ou adaptateur,Test du son,Copie de secours
+Sac de cours=Cahiers,Trousse,Chargeur,Gourde
+Courses entre amis=Liste,Budget,Sacs,Partage des frais
+Après le repas=Débarrasser,Trier les déchets,Vérifier ses affaires,Noter l'adresse
+Soirée jeux=Consoles ou jeux,Manettes chargées,Snacks,Boissons`.split("\n").map(l=>{const[n,v]=l.split("="),k="quiregale-liste-"+n;return["Liste : "+n,()=>{const ok=rd(k,[]);show(n,v.split(",").map((x,i)=>`<p><label><input type="checkbox" data-ck="${i}"${ok.includes(i)?" checked":""}> ${x}</label></p>`).join(""));$("sm").querySelectorAll("[data-ck]").forEach(c=>c.onchange=()=>sv(k,[...$("sm").querySelectorAll("[data-ck]:checked")].map(e=>+e.dataset.ck)))}]});
+const R1=(n,max,suf)=>[n,function go(){show(n,`<p class="nm" style="font-size:36px">${1+Math.floor(Math.random()*max)}${suf}</p><button class="g" id="again">Encore</button>`);$("again").onclick=go}];
+const T=(n,min)=>["Chrono : "+n,()=>{tEnd=Date.now()+min*6e4;clearInterval(tI);tI=setInterval(tick,1000);$("tp").hidden=false;tick();$("sm").hidden=true}];
+const play=[R1("Dé à 20 faces",20,""),R1("Dé à 100 faces",100,""),R1("Note au hasard",20," / 20"),R1("Niveau de faim",100," %"),R1("Batterie de ton cerveau",100," %"),R1("Chance du jour",100," %"),R1("Numéro de table",30,""),R1("Dé à 4 faces",4,""),R1("Dé à 8 faces",8,""),R1("Dé à 12 faces",12,""),R1("Niveau de gourmandise",100," %"),R1("Frites imaginaires",50," frites"),
+T("1 minute de calme",1),T("file d'attente 3 min",3),T("repas express 20 min",20),T("révision 25 min",25),
+["Confettis en rafale",()=>{$("sm").hidden=true;confetti();setTimeout(confetti,900);setTimeout(confetti,1800)}],
+["Mode matrice (5 s)",()=>{$("sm").hidden=true;document.body.style.filter="sepia(1) hue-rotate(70deg) saturate(4)";setTimeout(()=>document.body.style.filter="",5000)}],
+["Mode noir et blanc (5 s)",()=>{$("sm").hidden=true;document.body.style.filter="grayscale(1)";setTimeout(()=>document.body.style.filter="",5000)}],
+["Faux piratage de frigo",()=>{show("Piratage du frigo",'<p class="nm" id="hk">0 %</p><p class="mu">C\'est une blague : rien n\'est piraté.</p>');let p=0;const t=setInterval(()=>{const e=$("hk");if(!e)return clearInterval(t);p+=10;e.textContent=p<100?p+" %":"Accès au yaourt accordé";if(p>=100)clearInterval(t)},250)}]];
+const groups=[["Quiz informatique et électronique",quiz],["Calculs électroniques et pratiques",calc],["Listes à cocher",lists],["Hasard, chronos et effets",play]];
+const all=groups.flatMap(g=>g[1]),zone=$("tools-zone");let i=0;
+zone.insertAdjacentHTML("beforeend",groups.map(([t,l])=>`<details><summary style="cursor:pointer;padding:8px 0">${t} (${l.length})</summary><div class="acts">${l.map(f=>`<button class="b" data-tw="${i++}" style="flex:1 1 42%">${f[0]}</button>`).join("")}</div></details>`).join(""));
+zone.addEventListener("click",e=>{const b=e.target.closest("[data-tw]");if(b){$("fm").hidden=true;all[+b.dataset.tw][1]()}});
+zone.querySelector("h3").textContent="Boîte à outils ("+zone.querySelectorAll("details button").length+")";
+window.NB200=all.length;
+})();
 </script>
 </body>
 </html>
