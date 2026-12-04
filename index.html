@@ -1003,7 +1003,7 @@ $("sm").addEventListener("click",e=>{
 /* 50 FONCTIONS EN PLUS */
 (()=>{
 const food=()=>R.filter(r=>!r.cats.includes("magasin"));
-const box=(t,h)=>{$("sm").innerHTML=`<div class="mc"><h2>${t}</h2>${h}<div class="acts"><button class="b" data-x50="menu">← Boîte à outils</button><button class="b" id="xcm">Fermer</button></div></div>`;$("sm").hidden=false};
+const box=(t,h)=>{$("sm").innerHTML=`<div class="mc"><h2>${t}</h2>${h}<div class="acts"><button class="b" data-back="1">← Filtres et outils</button><button class="b" id="xcm">Fermer</button></div></div>`;$("sm").hidden=false};
 const lst=(t,l,info)=>box(t,l.length?l.map(r=>`<div class="rec"><span>${esc(r.nom)}<br><small class="mu">${esc(info?info(r):r.adresse)}</small></span><button class="b" data-ao="${r.id}">Ouvrir</button></div>`).join(""):'<p class="mu">Rien à afficher pour le moment.</p>');
 const rows=(t,a)=>box(t,a.length?a.map(([k,v])=>`<div class="rec"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join(""):'<p class="mu">Pas encore de données.</p>');
 const cat=(t,c)=>[t,()=>lst(t,R.filter(r=>r.cats.includes(c)))];
@@ -1070,7 +1070,7 @@ const all=G.flatMap(g=>g[1]);
 const menu=()=>{let i=0;$("sm").innerHTML=`<div class="mc"><h2>Boîte à outils</h2>${G.map(([t,l])=>`<h3>${t}</h3><div class="acts">${l.map(f=>`<button class="b" data-x50="${i++}" style="flex:1 1 42%">${f[0]}</button>`).join("")}</div>`).join("")}<button class="b" id="xcm" style="margin-top:12px">Fermer</button></div>`;$("sm").hidden=false};
 const b=document.createElement("button");b.className="b";b.id="box50";b.textContent="Boîte à outils";b.onclick=menu;$("funbtn").after(b);
 $("sm").addEventListener("click",e=>{const x=e.target.closest("[data-x50]");if(x)x.dataset.x50==="menu"?menu():all[+x.dataset.x50][1]()});
-window.NB50=all.length;
+window.NB50=all.length;window.G50=G;
 })();
 
 /* NOURRITURE GEEK ET SUCCÈS */
@@ -1079,7 +1079,7 @@ const GEEK=[["🍟","Chips de silicium","Gravées en 3 nm, croustillantes en 3 s
 const SK="quiregale-succes-v1",GK="quiregale-geek-v1";
 let got=rd(SK,[]),seen=rd(GK,[]);
 const S=[
-["s1","Premier tirage","Utiliser Surprends-moi",s=>s.rnd>=1],["s2","Accro au hasard","25 tirages",s=>s.rnd>=25],["s3","Curieux","Ouvrir le Mode fun",s=>s.fun>=1],["s4","Bricoleur","Ouvrir la Boîte à outils",s=>s.box>=1],["s5","Premier goût geek","Goûter 1 aliment geek",()=>seen.length>=1],["s6","Collection complète","Goûter les 10 aliments geek",()=>seen.length>=GEEK.length],["s7","Pixel dans le gosier","Trouver la canette",s=>s.can>=1],["s8","Fidèle","3 favoris",()=>fav.length>=3],["s9","Critique en herbe","1 adresse notée",()=>Object.keys(rev).length>=1],["s10","Habitué","5 visites",()=>vis.length>=5],["s11","Planificateur","Définir un budget",()=>goal>0],["s12","Oiseau de nuit","Ouvrir l'appli après 22 h",()=>new Date().getHours()>=22]];
+["s1","Premier tirage","Utiliser Surprends-moi",s=>s.rnd>=1],["s2","Accro au hasard","25 tirages",s=>s.rnd>=25],["s3","Curieux","Ouvrir le Mode fun",s=>s.fun>=1],["s4","Bricoleur","Ouvrir Filtres et outils",s=>s.box>=1],["s5","Premier goût geek","Goûter 1 aliment geek",()=>seen.length>=1],["s6","Collection complète","Goûter les 10 aliments geek",()=>seen.length>=GEEK.length],["s7","Pixel dans le gosier","Trouver la canette",s=>s.can>=1],["s8","Fidèle","3 favoris",()=>fav.length>=3],["s9","Critique en herbe","1 adresse notée",()=>Object.keys(rev).length>=1],["s10","Habitué","5 visites",()=>vis.length>=5],["s11","Planificateur","Définir un budget",()=>goal>0],["s12","Oiseau de nuit","Ouvrir l'appli après 22 h",()=>new Date().getHours()>=22]];
 const ST="quiregale-stats-v1",st=rd(ST,{rnd:0,fun:0,box:0,can:0});
 const panel=document.createElement("div");panel.className="panel";panel.innerHTML='<h2>Succès geek</h2><div id="succ"></div>';$("notes").querySelector("h1").after(panel);
 function check(){
@@ -1094,13 +1094,89 @@ window.geekFood=()=>{
   $("sm").innerHTML=`<div class="mc" style="text-align:center"><div style="font-size:90px">${ic}</div><h2>${nom}</h2><p>${gag}</p><div class="acts" style="justify-content:center"><button class="g" id="geek-more">Un autre</button><button class="b" id="xcm">Fermer</button></div></div>`;$("sm").hidden=false;check();
 };
 $("sm").addEventListener("click",e=>{if(e.target.id==="geek-more")geekFood()});
-const g=document.createElement("button");g.className="b";g.id="geekbtn";g.textContent="Snack geek";g.onclick=geekFood;$("box50").after(g);
+const g=document.createElement("button");g.className="b";g.id="geekbtn";g.textContent="Snack geek";g.onclick=geekFood;$("funbtn").after(g);
 const egg=gpuEgg;gpuEgg=p=>{count("can");egg(p);check()};
 $("rnd").addEventListener("click",()=>{count("rnd");check()});
 $("funbtn").addEventListener("click",()=>{count("fun");check()});
-$("box50").addEventListener("click",()=>{count("box");check()});
+$("fbtn").addEventListener("click",()=>{count("box");check()});
 document.addEventListener("click",()=>setTimeout(check,50));
 check();
+})();
+
+/* 100 FONCTIONS + BOÎTE À OUTILS DANS LES FILTRES */
+(()=>{
+const any=a=>a[Math.floor(Math.random()*a.length)],num=x=>String(Math.round(x*1000)/1000).replace(".",",");
+const show100=(t,h)=>{$("sm").innerHTML=`<div class="mc"><h2>${t}</h2>${h}<div class="acts"><button class="b" data-back="1">← Filtres et outils</button><button class="b" id="xcm">Fermer</button></div></div>`;$("sm").hidden=false};
+const conv=("Km en miles|km|mi|0.621371;Miles en km|mi|km|1.609344;Mètres en pieds|m|ft|3.28084;Pieds en mètres|ft|m|0.3048;Cm en pouces|cm|po|0.393701;Pouces en cm|po|cm|2.54;Kg en livres|kg|lb|2.20462;Livres en kg|lb|kg|0.453592;Grammes en onces|g|oz|0.035274;Onces en grammes|oz|g|28.3495;Litres en centilitres|L|cl|100;Centilitres en ml|cl|ml|10;Tasses en ml|tasse(s)|ml|250;Cuillères à soupe en ml|c. à s.|ml|15;Cuillères à café en ml|c. à c.|ml|5;Go en Mo|Go|Mo|1000;To en Go|To|Go|1000;Go en Gio|Go|Gio|0.931323;Mbit/s en Mo/s|Mbit/s|Mo/s|0.125;GHz en MHz|GHz|MHz|1000;kWh en Wh|kWh|Wh|1000;Ampères en mA|A|mA|1000;Volts en mV|V|mV|1000;Heures en minutes|h|min|60;Jours en heures|j|h|24;Semaines en jours|sem.|j|7;Km/h en m/s|km/h|m/s|0.277778;M/s en km/h|m/s|km/h|3.6").split(";").map(s=>{const[n,a,b,f]=s.split("|");return[n,()=>{show100(n,`<input type="number" id="v1" placeholder="${a}" style="width:140px"> ${a}<p class="nm" id="r1"></p>`);$("v1").oninput=()=>{const v=parseFloat($("v1").value);$("r1").textContent=isNaN(v)?"":num(v*+f)+" "+b}}]});
+conv.push(["Celsius en Fahrenheit",x=>x*9/5+32,"°C","°F"],["Fahrenheit en Celsius",x=>(x-32)*5/9,"°F","°C"]);
+for(let i=28;i<conv.length;i++){const[n,f,a,b]=conv[i];conv[i]=[n,()=>{show100(n,`<input type="number" id="v1" placeholder="${a}"><p class="nm" id="r1"></p>`);$("v1").oninput=()=>{const v=parseFloat($("v1").value);$("r1").textContent=isNaN(v)?"":num(f(v))+" "+b}}]}
+const rnd=`Quelle boisson ?=Eau,Jus d'orange,Limonade,Thé glacé,Eau pétillante
+Quelle sauce ?=Algérienne,Samouraï,Blanche,Barbecue,Ketchup,Mayo
+Quel dessert ?=Cookie,Crêpe,Fruit,Yaourt,Brownie,Glace
+Quel fromage ?=Cheddar,Raclette,Chèvre,Emmental,Mozzarella
+Quel pain ?=Baguette,Pita,Galette,Bun,Pain complet
+Quel fruit ?=Pomme,Banane,Clémentine,Poire,Kiwi
+Quel légume tester ?=Poivron,Courgette,Aubergine,Brocoli,Carotte
+Quel pays ce midi ?=Italie,Japon,Mexique,Liban,Turquie,France
+Garniture pizza=Champignons,Olives,Jambon,Basilic,Poivrons
+Parfum de glace=Vanille,Chocolat,Fraise,Pistache,Citron
+Petit-déj du jour=Tartines,Céréales,Crêpes,Porridge,Croissant
+Goûter du jour=Pain au chocolat,Compote,Fruit,Biscuits
+Qui commande ?=Le plus jeune,Le plus grand,Celui à ta gauche,Toi,Le dernier arrivé
+Où s'asseoir ?=Près de la fenêtre,En terrasse,Au fond,Sur un banc
+Sujet de discussion=Ton film préféré,Le pire plat goûté,Un voyage rêvé,Ton jeu du moment
+Tu préfères ?=Sucré ou salé,Pizza ou burger,Frites ou potatoes,PC ou console
+Compliment du jour=Tu as bon goût,Ton sourire est contagieux,Bonne idée de resto
+Citation du chef=Le sel arrange beaucoup de choses,Goûte avant de juger,La faim rend patient personne
+Bug du ventre=Erreur 404 : frites introuvables,Mise à jour de l'appétit,Estomac en surchauffe
+Mot de passe gag=Frite-Turbo-42,Pizza-Laser-77,Tacos-Quantique-9
+Nom de box Wi-Fi=LaBoxDeLaPizza,FriteNet,Kebab5G
+Pseudo de gamer=PixelFrite,CaptainTacos,NanoCroissant
+Excuse de retard=La file était longue,Mon GPS a eu faim,Mise à jour de mes chaussures
+Insigne imaginaire=Maître des miettes,Gardien de la sauce,Sage du goûter
+Super-pouvoir=Sentir les frites à 1 km,Ne jamais tacher son pull,Trouver la table libre
+Animal DJ=Le chat mixeur,La loutre en rythme,Le hibou électro
+Menu du futur=Soupe holographique,Nuggets imprimés en 3D,Salade lunaire
+Panne rigolote=Frigo en mode avion,Grille-pain hors ligne,Micro-ondes en veille profonde
+Astuce PC=Ctrl+C copie,Ctrl+V colle,Ctrl+Z annule,Ctrl+F cherche dans la page,Ctrl+Maj+T rouvre un onglet fermé
+Astuce électronique=Une LED a un sens de branchement,Un fusible protège le circuit,Débrancher avant de démonter
+Mot informatique=Octet : 8 bits,RAM : mémoire de travail,SSD : stockage sans pièce mobile,GPU : processeur graphique
+Défi sans écran=Raconte une histoire,Observe trois détails,Dessine ton plat
+Bonne action=Tiens la porte,Dis merci en cuisine,Partage une serviette,Débarrasse ta table
+Pause active=Dix pas de plus,Étire les bras,Regarde au loin
+Anti-gaspi=Demande à emporter les restes,Prends la bonne portion,Finis ton pain
+Écolo du midi=Apporte une gourde,Refuse la paille,Trie l'emballage
+Raccourci mobile=Appui long pour voir plus d'options,Tire vers le bas pour actualiser une page
+Sauvegarde=Exporte tes données dans Réglages,Garde une copie sur un autre appareil
+Sécurité numérique=Un mot de passe différent par site,Active la double authentification,Verrouille ton écran
+Batterie=Baisse la luminosité,Ferme le GPS inutile,Évite de laisser le téléphone au soleil`.split("\n").map(l=>{const[n,v]=l.split("=");return[n,function go(){show100(n,`<p class="nm" style="font-size:24px">${any(v.split(","))}</p><button class="g" id="again">Encore</button>`);$("again").onclick=go}]});
+const adresses=(n,f)=>[n,()=>{const l=R.filter(f);show100(n,l.length?l.map(r=>`<div class="rec"><span>${esc(r.nom)}<br><small class="mu">${esc(r.adresse)}</small></span><button class="b" data-ao="${r.id}">Ouvrir</button></div>`).join(""):'<p class="mu">Aucune adresse.</p>')}];
+const rue=(n,m)=>adresses("Autour : "+n,r=>r.adresse.includes(m));
+const lieux=[rue("Saint-Marcel","de Saint-Marcel"),rue("La Barasse","Barasse"),rue("Sablière","Sablière"),rue("Trois Lucs","Trois Lucs"),rue("Saint-Loup","Saint-Loup"),rue("Peintres Roux","Peintres Roux"),rue("La Valentine","Valentine"),rue("Les Camoins","Camoins"),adresses("Mes adresses notées 4+",r=>avg(r.id)>=4),adresses("Mes adresses sous 3",r=>avg(r.id)!==null&&avg(r.id)<3),adresses("Mes adresses avec mémo",r=>memo[r.id]),adresses("Mes adresses avec photo",r=>photo[r.id]),adresses("Mes adresses avec tags",r=>tg[r.id]),adresses("Mes plats préférés",r=>plat[r.id]),adresses("Sites d'enseigne connus",r=>INFO[r.id]?.web)];
+const msgs=`Proposer un tacos=Chaud pour un tacos ce midi ?
+Proposer une pizza=Une pizza à partager, ça te dit ?
+Proposer un sushi=Envie de sushi, qui vient ?
+Proposer la boulangerie=Passage à la boulangerie, tu veux quelque chose ?
+Je suis arrivé=Je suis arrivé, je vous attends devant.
+Garder une place=Tu peux me garder une place ?
+Annuler=Désolé, je ne pourrai pas venir ce midi.
+Reporter=On remet ça à demain ?
+Merci=Merci pour le repas, c'était sympa !
+Demander l'heure=On se retrouve à quelle heure ?
+Demander le lieu=On se retrouve où ?
+Allergie=Avant de choisir : y a-t-il des allergies dans le groupe ?
+Petit budget=J'ai un petit budget, on choisit pas trop cher ?
+Voter=Pizza, burger ou sushi ? Votez !
+Féliciter le chef=Bravo, ce plat était excellent !`.split("\n").map(l=>{const[n,t]=l.split("=");return["Message : "+n,()=>{show100(n,`<textarea id="m100" style="width:100%;min-height:80px">${esc(t)}</textarea><button class="g" id="c100">Copier</button>`);$("c100").onclick=()=>navigator.clipboard?.writeText($("m100").value).then(()=>toast("Copié"),()=>toast("Copie impossible"))}]});
+window.NB100=conv.length+rnd.length+lieux.length+msgs.length;
+const groups=[...G50,["Convertisseurs",conv],["Tirages et astuces",rnd],["Adresses",lieux],["Messages",msgs]],all=groups.flatMap(g=>g[1]);
+const zone=document.createElement("div");zone.id="tools-zone";
+zone.innerHTML=`<h3>Boîte à outils (${all.length})</h3><input id="tsearch" placeholder="Chercher un outil…" style="width:100%">`+(()=>{let i=0;return groups.map(([t,l])=>`<details><summary style="cursor:pointer;padding:8px 0">${t} (${l.length})</summary><div class="acts">${l.map(f=>`<button class="b" data-tz="${i++}" style="flex:1 1 42%">${f[0]}</button>`).join("")}</div></details>`).join("")})();
+$("ftools").after(zone);
+zone.onclick=e=>{const b=e.target.closest("[data-tz]");if(b){$("fm").hidden=true;all[+b.dataset.tz][1]()}};
+$("tsearch").oninput=()=>{const q=$("tsearch").value.trim().toLowerCase();zone.querySelectorAll("details").forEach(d=>{let n=0;d.querySelectorAll("button").forEach(b=>{b.hidden=!b.textContent.toLowerCase().includes(q);n+=!b.hidden});d.hidden=!n;d.open=!!q&&n>0})};
+$("sm").addEventListener("click",e=>{if(e.target.closest("[data-back]")){$("sm").hidden=true;$("fbtn").click()}});
+$("box50").remove();
 })();
 </script>
 </body>
