@@ -115,12 +115,12 @@ nav .b.on{border-bottom-color:transparent}nav .b.on::after,nav .b:hover::after{l
 <main>
 <div class="fm" aria-hidden="true"><div id="mt"></div></div>
 <section id="home">
-  <div class="stats" id="stats" style="margin-bottom:12px"></div><aside class="panel" id="hero"></aside>
+  <div class="stats" id="stats" style="margin-bottom:12px"></div><aside class="panel" id="budget-home"></aside><aside class="panel" id="hero"></aside>
   <div class="bar"><button class="g" id="fbtn">Filtres et outils</button><span class="chips" id="pills" style="margin:0"></span></div>
   <div class="bar"><input id="q" placeholder="Rechercher… ( / )">
     <select id="sort"><option value="">Trier : favoris d'abord</option><option value="note">Mieux notés</option><option value="prox">Plus proches</option><option value="prix">Menu le moins cher</option><option value="vieux">Pas visités depuis longtemps</option><option value="az">Ordre alphabétique</option></select>
     <select id="dist"><option value="0">Toutes distances</option><option value="500">≤ 500 m</option><option value="1000">≤ 1 km</option><option value="2000">≤ 2 km</option><option value="3000">≤ 3 km</option><option value="5000">≤ 5 km</option></select>
-    <button class="g" id="rnd">Surprends-moi</button><button class="b" id="poll">Sondage potes</button><button class="b" id="rush">Midi pressé</button><button class="b" id="payer">Qui paie ?</button><button class="b" id="tmr">Pause</button><button class="b" id="help">Raccourcis</button><button class="b" id="asst">Assistant</button><button class="b" id="tour">Tournoi</button></div>
+    <button class="g" id="rnd">Surprends-moi</button><button class="b" id="poll">Sondage potes</button><button class="b" id="rush">Midi pressé</button><button class="b" id="payer">Qui paie ?</button><button class="b" id="tmr">Pause</button><button class="b" id="help">Raccourcis</button><button class="b" id="asst">Assistant</button><button class="b" id="tools20">20 idées</button><button class="b" id="tour">Tournoi</button></div>
   
   <div class="lay">
     <div><div class="row"><h2 style="margin:0">Les adresses</h2><span class="mu" id="cnt"></span></div><div id="recent" class="chips"></div><div id="list"></div><div id="list-more-wrap" style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:16px 0 24px"><button class="g" id="show-more" type="button">Afficher plus</button><button class="b" id="show-less" type="button" hidden>Réduire</button></div><p class="mu" id="list-progress" style="text-align:center;margin-top:-12px"></p></div>
@@ -167,7 +167,7 @@ nav .b.on{border-bottom-color:transparent}nav .b.on::after,nav .b:hover::after{l
 <section id="set" hidden>
   <h1>Réglages</h1>
   <div class="panel">
-    <label><input type="checkbox" id="light"> Mode clair</label><br><br><label><input type="checkbox" id="food"> Ambiance nourriture (bandeau, emojis flottants, effets au clic)</label><br><br><label><input type="checkbox" id="conf"> Confirmer avant suppression</label><br><br><label><input type="checkbox" id="cpt"> Affichage compact</label><br><br><label><input type="checkbox" id="gridv"> Affichage en grille</label><br><br><label>Taille du texte : <select id="fs"><option value="14">Petite</option><option value="15">Normale</option><option value="17">Grande</option></select></label><br><br><p class="mu" id="bk"></p><label>Budget mensuel : <input id="goal" type="number" min="0" step="5" style="width:110px"> €</label><br><br>
+    <label><input type="checkbox" id="light"> Mode clair</label><br><br><label><input type="checkbox" id="food"> Ambiance nourriture (bandeau, emojis flottants, effets au clic)</label><br><br><label><input type="checkbox" id="surprise-motion"> Animations de « Surprends-moi »</label><br><br><label><input type="checkbox" id="conf"> Confirmer avant suppression</label><br><br><label><input type="checkbox" id="cpt"> Affichage compact</label><br><br><label><input type="checkbox" id="gridv"> Affichage en grille</label><br><br><label>Taille du texte : <select id="fs"><option value="14">Petite</option><option value="15">Normale</option><option value="17">Grande</option></select></label><br><br><p class="mu" id="bk"></p><label>Budget mensuel : <input id="goal" type="number" min="0" step="5" style="width:110px"> €</label><br><br>
     <div class="acts"><button class="b" id="exp">Exporter</button><button class="b" id="csv">Visites (CSV)</button><button class="b" id="imp">Importer</button><input type="file" id="file" accept="application/json" hidden>
     <button class="b" id="clr">Tout effacer</button></div>
   </div>
@@ -300,7 +300,7 @@ function show(p){
   ["home","detail","notes","set"].forEach(x=>$(x).hidden=x!==p);
   document.querySelectorAll("nav .b").forEach(b=>b.classList.toggle("on",b.dataset.p===p));
   scrollTo(0,0);
-  if(p==="home")setTimeout(()=>hm.invalidateSize(),100);
+  if(p==="home"){setTimeout(()=>hm.invalidateSize(),100);renderBudgetHome()}
   if(p==="detail")setTimeout(()=>dm.invalidateSize(),150);
   if(p==="notes")renderNotes();
   if(p==="set")renderChk();
@@ -389,6 +389,7 @@ function render(){pills();hero();stats();
     progress.textContent=l.length?`${shown.length} établissement${shown.length>1?"s":""} affiché${shown.length>1?"s":""} sur ${l.length}`:"";
   }
   R.forEach(r=>{const m=mk[r.id];if(!m)return;const h=hm.hasLayer(m);if(ids.has(r.id)&&!h)m.addTo(hm);if(!ids.has(r.id)&&h)hm.removeLayer(m)});
+  renderBudgetHome();
 }
 $("show-more").onclick=()=>{
   const before=listShown,total=visible().length;
@@ -590,7 +591,20 @@ function extra(){
   $("gbar").innerHTML=goal?`<p>Ce mois-ci : <b>${eur(m)}</b> / ${eur(goal)}${m>goal?" dépassé":""}</p><div style="height:12px;border-radius:9px;background:#8883;overflow:hidden"><div style="height:100%;width:${Math.min(100,m/goal*100)}%;background:${m>goal?"#e5484d":"linear-gradient(90deg,#b7802e,var(--lt))"}"></div></div>`:'<p class="mu">Définis un budget mensuel dans Réglages.</p>';
   $("wl").innerHTML=R.filter(r=>wish.includes(r.id)).map(r=>`<div class="rec"><span>${esc(r.nom)}</span><button class="b" data-o="${r.id}">Ouvrir</button></div>`).join("")||'<p class="mu">Ta liste est vide.</p>';
 }
-$("goal").value=goal||"";$("goal").oninput=()=>{goal=+$("goal").value||0;sv(K.goal,goal)};
+function renderBudgetHome(){
+ const box=$("budget-home");if(!box)return;const spent=msum(),remaining=Math.max(0,goal-spent),n=new Date(),days=new Date(n.getFullYear(),n.getMonth()+1,0).getDate()-n.getDate()+1,daily=goal?remaining/Math.max(1,days):0;
+ const advice=!goal?"Définis un budget pour obtenir des conseils adaptés.":remaining<=0?"Budget atteint : privilégie une option gratuite ou reporte une sortie.":daily<7?"Vise une formule simple ou un snack économique.":daily<13?"Tu peux envisager un menu classique ou une formule boulangerie.":"Tu as de la marge pour varier : menu complet ou restaurant assis.";
+ box.innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Mon budget du mois</h2><span class="tag">${goal?Math.round(spent/goal*100)+" % utilisé":"À configurer"}</span></div><div class="acts"><label>Budget : <input id="home-goal" type="number" min="0" step="5" value="${goal||""}" placeholder="Ex. 120" style="width:100px"> €</label><b>Dépensé : ${eur(spent)}</b><b>Reste : ${goal?eur(remaining):"—"}</b></div>${goal?`<div class="pg"><div style="width:${Math.min(100,spent/goal*100)}%;background:${spent>goal?"#e5484d":"var(--gold)"}"></div></div><p class="mu">Environ ${eur(daily)} par jour · ${days} jour(s) restant(s).</p>`:""}<p>${advice}</p><div class="acts"><button class="b" id="budget-cheap">Trouver une option économique</button><button class="b" id="budget-notes">Voir mes dépenses</button></div>`;
+ $("home-goal").onchange=e=>{goal=Math.max(0,+e.target.value||0);sv(K.goal,goal);$("goal").value=goal||"";renderBudgetHome()};
+ $("budget-cheap").onclick=()=>{$("q").value="";$("sort").value="prix";F.clear();render();toast("Options les moins chères affichées")};$("budget-notes").onclick=()=>show("notes");
+}
+const TOOLS20=[["Pas cher","cheap"],["Mes favoris","fav"],["Jamais testé","new"],["Mieux notés","rated"],["Menus les moins chers","price"],["Boulangeries","bakery"],["Cuisine équilibrée","healthy"],["À tester","wish"],["Historique récent","recent"],["Hasard","random"],["Réinitialiser filtres","reset"],["Effacer recherche","search"],["Mon budget","budget"],["Dépenses du mois","spend"],["Mes notes","notes"],["Exporter favoris","export"],["Copier favoris","copy"],["Favori surprise","favrandom"],["Non visités","unvisited"],["Bilan hebdo","week"]];
+$("tools20").onclick=()=>{$("sm").innerHTML=`<div class="mc"><h2>20 raccourcis pratiques</h2><p class="mu">Choisis un outil :</p><div class="acts">${TOOLS20.map(([l,k],i)=>`<button class="b" data-tool="${k}" style="flex:1 1 42%">${i+1}. ${l}</button>`).join("")}</div><button class="b" id="close-tools">Fermer</button></div>`;$("sm").hidden=false};
+$("sm").addEventListener("click",e=>{if(e.target.id==="close-tools")$("sm").hidden=true;const b=e.target.closest("[data-tool]");if(!b)return;const k=b.dataset.tool;const q=(v)=>{$("q").value=v;F.clear();render();show("home")};
+ if(k==="fav")q("favoris");else if(k==="new"||k==="unvisited")q("nonvisite");else if(k==="bakery")q("boulangerie");else if(k==="healthy")q("equilibre");else if(k==="wish")q("wish");else if(k==="rated"||k==="price"){$("sort").value=k==="rated"?"note":"prix";render();show("home")}else if(k==="cheap"){$("sort").value="prix";render();show("home")}else if(k==="random"){$("sm").hidden=true;$("rnd").click()}else if(k==="reset"){$("q").value="";$("dist").value="0";$("sort").value="";F.clear();render();show("home")}else if(k==="search"){$("q").value="";render();show("home");$("q").focus()}else if(k==="budget"){show("home");renderBudgetHome()}else if(["spend","notes","week"].includes(k))show("notes");else if(k==="recent"){show("home");$("recent").scrollIntoView({behavior:"smooth"})}else if(k==="export"||k==="copy"){const t=R.filter(r=>fav.includes(r.id)).map(r=>r.nom+" — "+r.adresse).join("\n");if(k==="copy")navigator.clipboard?.writeText(t).then(()=>toast("Favoris copiés"));else{const u=URL.createObjectURL(new Blob([t],{type:"text/plain"})),a=document.createElement("a");a.href=u;a.download="mes-favoris-quiregale.txt";a.click();URL.revokeObjectURL(u)}}else if(k==="favrandom"){const l=R.filter(r=>!fav.includes(r.id));if(l.length){const r=l[Math.floor(Math.random()*l.length)];fav.push(r.id);sv(K.fav,fav);render();toast(r.nom+" ajouté aux favoris")}else toast("Tous les restaurants sont déjà favoris")}$("sm").hidden=true;
+});
+renderBudgetHome();
+$("goal").value=goal||"";$("goal").oninput=()=>{goal=+$("goal").value||0;sv(K.goal,goal);renderBudgetHome()};
 
 /* EFFETS, SUGGESTION DU JOUR, COMPARATEUR, PROFIL */
 const FOODS=["🍔","🍕","🌮","🌯","🥙","🍣","🍱","🍜","🍝","🍟","🌭","🥪","🥐","🥖","🧀","🍗","🍖","🥓","🥗","🍲","🍛","🥟","🍩","🍪","🍰","🧁","🍫","🍦","🥤","🍓","🍉","🍌","🍎","🥑","🌽","🥕","🍅","🍤","🍙","🧇","🥞","🍿"];
@@ -605,12 +619,14 @@ document.addEventListener("click",e=>{
 });
 function confetti(){for(let i=0;i<48;i++){const e=document.createElement("span");e.className="cf";e.style.cssText=`left:${Math.random()*100}vw;width:${6+Math.random()*6}px;height:${10+Math.random()*8}px;background:hsl(${[42,205,150,10][i%4]} 70% 55%);border-radius:2px;animation-duration:${2.5+Math.random()*2}s;animation-delay:${Math.random()*.6}s`;document.body.appendChild(e);setTimeout(()=>e.remove(),5500)}}
 $("food").checked=rd("quiregale-food",true);document.body.classList.toggle("nofood",!$("food").checked);
+let surpriseMotion=rd("quiregale-surprise-motion",true);$("surprise-motion").checked=surpriseMotion;$("surprise-motion").onchange=()=>{surpriseMotion=$("surprise-motion").checked;sv("quiregale-surprise-motion",surpriseMotion)};
 $("food").onchange=()=>{sv("quiregale-food",$("food").checked);document.body.classList.toggle("nofood",!$("food").checked)};
 $("conf").checked=rd("quiregale-conf",true);$("conf").onchange=()=>sv("quiregale-conf",$("conf").checked);
 $("cpt").checked=rd("quiregale-compact",false);document.body.classList.toggle("compact",$("cpt").checked);
 $("cpt").onchange=()=>{sv("quiregale-compact",$("cpt").checked);document.body.classList.toggle("compact",$("cpt").checked)};
 
 function reveal(p,kind){
+  if(!surpriseMotion){toast("Suggestion : "+p.nom);openR(p.id);return}
   if(kind==="flash"){const f=document.createElement("div");f.className="flash";f.innerHTML="<span>FLASH ! </span>";document.body.appendChild(f);setTimeout(()=>{f.remove();confetti();toast("Restaurant éclair → "+p.nom);openR(p.id)},2100);return}
   if(kind==="hyper"){$("sm").innerHTML=`<div class="mc" style="text-align:center"><h2>Hypergamie </h2><img src="Hyper.webp" alt="Hypergamie" style="max-width:100%;max-height:60vh;border-radius:12px;background:#fff" onerror="this.replaceWith(Object.assign(document.createElement('p'),{textContent:'(image Hyper.webp introuvable)'}))"><p class="mu">(1 chance sur 100)</p><button class="g" id="smg">Bon d'accord, ${esc(p.nom)}</button></div>`;$("sm").hidden=false;$("smg").onclick=()=>{$("sm").hidden=true;openR(p.id)};return}
   if(kind==="morts"){$("sm").innerHTML=`<div class="mc" style="text-align:center"><div style="font-size:70px"></div><h1>mange tes morts</h1><p class="mu">(1 chance sur 1000, bravo…)</p><button class="g" id="smg">Bon d'accord, ${esc(p.nom)}</button></div>`;$("sm").hidden=false;$("smg").onclick=()=>{$("sm").hidden=true;openR(p.id)};return}
@@ -818,6 +834,7 @@ const cu={};
 const _st=stats;
 stats=function(){_st();document.querySelectorAll(".stat b").forEach((el,i)=>{const n=+el.textContent;if(cu[i]===n)return;cu[i]=n;let t0=null;const f=ts=>{t0??=ts;const p=Math.min(1,(ts-t0)/700);el.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)})};
 function spin(l,p,done){
+  if(!surpriseMotion){done();return}
   $("sm").innerHTML='<div class="mc" style="text-align:center;min-width:280px"><div class="hl" style="margin-top:0">TIRAGE EN COURS</div><div class="nm spin" id="sp" style="font-size:26px;margin:22px 0"></div></div>';$("sm").hidden=false;
   let i=0,d=60;
   const step=()=>{
