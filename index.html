@@ -43,7 +43,7 @@ main{padding:20px 24px;max-width:1300px;margin:auto}
 .cf{position:fixed;top:-30px;font-size:24px;z-index:5000;pointer-events:none;animation:cfl linear forwards}@keyframes cfl{to{transform:translateY(110vh) rotate(360deg)}}
 .flash{position:fixed;inset:0;z-index:6000;display:grid;place-items:center;pointer-events:none;animation:fb 1s ease-in-out 2}@keyframes fb{0%,100%{background:#fffffff2}50%{background:#ffd54af2}}.flash span{font-size:clamp(44px,12vw,150px);font-weight:900;color:#171108;text-align:center}
 .nofood .fm,.nofood .fl2{display:none}
-#hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:0 28px}.hh{display:grid;grid-template-columns:1fr minmax(300px,430px);gap:18px;align-items:start;margin-bottom:10px}
+#hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px 28px}.hh{display:grid;grid-template-columns:1fr minmax(300px,430px);gap:18px;align-items:start;margin-bottom:10px}
 .stats{display:flex;gap:10px;flex-wrap:wrap}.stat{padding:10px 16px;border:1px solid var(--bd);border-radius:14px;display:flex;flex-direction:column;align-items:center;min-width:90px}.stat b{font-size:22px;color:var(--lt)}.stat span{font-size:11px;color:var(--mu)}
 .hl{font-size:11px;letter-spacing:2px;color:var(--gold);font-weight:700;margin:12px 0 6px}.av{width:46px;height:46px;flex-shrink:0;border-radius:14px;display:grid;place-items:center;font-size:24px;border:1px solid var(--bd);background:#e9b65e18}
 .pg{height:10px;border-radius:9px;background:#8883;overflow:hidden;width:100%}.pg>div{height:100%;background:linear-gradient(90deg,#b7802e,var(--lt))}
@@ -712,7 +712,7 @@ function openNow(r){
 }
 const bd=r=>{const o=openNow(r);return o===null?"":o?' <span class="tag" style="color:#3fb97a">Ouvert</span>':' <span class="tag" style="color:#e5484d">Fermé</span>'};
 const lv=r=>{const d=vis.filter(v=>v.id===r.id).map(v=>+new Date(v.date));if(!d.length)return"";const j=Math.floor((Date.now()-Math.max(...d))/864e5);return `<div class="mu">${j?"dernière visite il y a "+j+" j":"visité aujourd'hui"}${pv(r)}</div>`};
-const msum=()=>{const n=new Date();return vis.filter(v=>{const d=new Date(v.date);return d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear()}).reduce((a,v)=>a+(v.prix||0),0)};
+function msum(){const n=new Date();return vis.filter(v=>{const d=new Date(v.date);return d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear()}).reduce((a,v)=>a+(v.prix||0),0)}
 const bl=()=>goal?`<br>Il te reste <b>${eur(Math.max(0,goal-msum()))}</b> ce mois-ci`:"";
 function dtr(){$("dtg").innerHTML='<span class="mu">Régime :</span>'+Object.entries(DT).map(([k,l])=>`<button class="b${(diet[cur]||[]).includes(k)?" on":""}" data-dt="${k}">${l}</button>`).join("")}
 $("dtg").onclick=e=>{const b=e.target.closest("[data-dt]");if(!b)return;const a=diet[cur]||[],k=b.dataset.dt;diet[cur]=a.includes(k)?a.filter(x=>x!==k):[...a,k];sv(K.diet,diet);dtr();render()};
