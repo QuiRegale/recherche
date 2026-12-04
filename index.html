@@ -93,6 +93,13 @@ nav .b.on{border-bottom-color:transparent}nav .b.on::after,nav .b:hover::after{l
 .heat{display:grid;grid-template-rows:repeat(7,15px);grid-auto-flow:column;grid-auto-columns:15px;gap:3px;overflow-x:auto;padding-bottom:6px}.heat i{border-radius:3px;background:#8883;animation:pop .5s both}
 .duel{padding:16px 22px;font-size:16px;min-width:140px}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+/* Pagination progressive et micro-interactions */
+#list-more-wrap button{min-width:145px}
+#show-more{box-shadow:0 4px 14px #c9a15a24}
+#show-more:not([hidden]){animation:zoom .3s ease both}
+#show-less:not([hidden]){animation:fade .25s ease both}
+.card.in{will-change:transform,opacity}
+@media(prefers-reduced-motion:reduce){.card.in{will-change:auto}}
 .bar{align-items:center}.bar .b,.bar select{font-size:13px;padding:7px 11px}.bar input{min-width:200px}#recent:empty{display:none}
 #infos a{color:var(--gold)}
 </style>
@@ -116,7 +123,7 @@ nav .b.on{border-bottom-color:transparent}nav .b.on::after,nav .b:hover::after{l
     <button class="g" id="rnd">Surprends-moi</button><button class="b" id="poll">Sondage potes</button><button class="b" id="rush">Midi pressé</button><button class="b" id="payer">Qui paie ?</button><button class="b" id="tmr">Pause</button><button class="b" id="help">Raccourcis</button><button class="b" id="asst">Assistant</button><button class="b" id="tour">Tournoi</button></div>
   
   <div class="lay">
-    <div><div class="row"><h2 style="margin:0">Les adresses</h2><span class="mu" id="cnt"></span></div><div id="recent" class="chips"></div><div id="list"></div></div>
+    <div><div class="row"><h2 style="margin:0">Les adresses</h2><span class="mu" id="cnt"></span></div><div id="recent" class="chips"></div><div id="list"></div><div id="list-more-wrap" style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:16px 0 24px"><button class="g" id="show-more" type="button">Afficher plus</button><button class="b" id="show-less" type="button" hidden>Réduire</button></div><p class="mu" id="list-progress" style="text-align:center;margin-top:-12px"></p></div>
     <div><div id="map"></div><div class="mu" id="ms" style="margin-top:6px"></div><div class="acts"><button class="b" id="loc">Me localiser sur la carte</button></div></div>
   </div>
 </section>
@@ -364,18 +371,39 @@ function visible(){
   });
 }
 function render(){pills();hero();stats();
-  const l=visible(),ids=new Set(l.map(r=>r.id)),key=[...ids].sort().join(),an0=key!==lastKey;lastKey=key;if(an0)animUntil=Date.now()+600;const an=Date.now()<animUntil;
+  const l=visible(),ids=new Set(l.map(r=>r.id)),key=[...ids].sort().join(),an0=key!==lastKey;
+  if(an0){lastKey=key;animUntil=Date.now()+600;listShown=LIST_PAGE_SIZE;}
+  const shown=l.slice(0,listShown);
   $("cnt").textContent=l.length+" adresse"+(l.length>1?"s":"");
-  $("list").innerHTML=l.map((r,ix)=>{
+  $("list").innerHTML=shown.map((r,ix)=>{
     const a=avg(r.id),d=dist(r),f=fav.includes(r.id);
-    return `<article class="card${an?" in":""}" style="--i:${Math.min(ix,14)}" data-id="${r.id}"><div class="row"><div class="av">${ini(r)}</div><div style="flex:1;min-width:0"><div class="nm">${f?"&#9829; ":""}${esc(r.nom)}${a===null?' <span class="tag">À tester</span>':a>=4.5?' <span class="tag">Top</span>':""}${bd(r)}</div>
+    return `<article class="card in" style="--i:${Math.min(ix,24)}" data-id="${r.id}"><div class="row"><div class="av">${ini(r)}</div><div style="flex:1;min-width:0"><div class="nm">${f?"&#9829; ":""}${esc(r.nom)}${a===null?' <span class="tag">À tester</span>':a>=4.5?' <span class="tag">Top</span>':""}${bd(r)}</div>
       <div class="mu">${esc(r.adresse)}</div>${lv(r)}${minP(r)!==null?`<div class="mu">menu dès ${est(r)?"~":""}${eur(minP(r))}</div>`:""}${d<Infinity?`<div class="mu">${d<1?Math.round(d*1000)+" m":d.toFixed(1)+" km"} · ${Math.max(1,Math.round(d*12))} min</div>`:""}${tags(r)}</div>
       <b style="white-space:nowrap">${a===null?"—":""+a.toFixed(1)}</b></div>
       <div class="acts"><button class="b" data-a="fav">${f?"Favori &#10003;":"Ajouter aux favoris"}</button><button class="b" data-a="open">Fiche</button><button class="b" data-a="go">Itinéraire</button><button class="b${cmp.includes(r.id)?" on":""}" data-a="cmp">${cmp.includes(r.id)?"Sélectionné":"Comparer"}</button><button class="b" data-a="wish">${wish.includes(r.id)?"Dans ma liste":"Plus tard"}</button></div></article>`;
   }).join("")||'<p class="mu">Aucun résultat.</p>';
+  const more=$("show-more"),less=$("show-less"),progress=$("list-progress");
+  if(more&&less&&progress){
+    more.hidden=shown.length>=l.length;
+    less.hidden=listShown<=LIST_PAGE_SIZE;
+    progress.textContent=l.length?`${shown.length} établissement${shown.length>1?"s":""} affiché${shown.length>1?"s":""} sur ${l.length}`:"";
+  }
   R.forEach(r=>{const m=mk[r.id];if(!m)return;const h=hm.hasLayer(m);if(ids.has(r.id)&&!h)m.addTo(hm);if(!ids.has(r.id)&&h)hm.removeLayer(m)});
 }
-$("q").oninput=render;$("sort").onchange=$("dist").onchange=()=>{
+$("show-more").onclick=()=>{
+  const before=listShown,total=visible().length;
+  listShown=Math.min(total,listShown+LIST_PAGE_SIZE);
+  render();
+  const firstNew=$("list").children[before];
+  if(firstNew)firstNew.scrollIntoView({behavior:"smooth",block:"nearest"});
+  toast(listShown>=total?"Tous les établissements sont affichés":"8 établissements supplémentaires affichés");
+};
+$("show-less").onclick=()=>{
+  listShown=LIST_PAGE_SIZE;render();
+  $("list").scrollIntoView({behavior:"smooth",block:"start"});
+};
+$("q").oninput=()=>{listShown=LIST_PAGE_SIZE;render()};$("sort").onchange=$("dist").onchange=()=>{
+  listShown=LIST_PAGE_SIZE;
   if(($("sort").value==="prox"||+$("dist").value)&&!pos){
     navigator.geolocation?.getCurrentPosition(p=>{pos={lat:p.coords.latitude,lng:p.coords.longitude};render()},()=>{alert("Position refusée.");$("sort").value="";$("dist").value="0";render()});
   }else render();
@@ -576,7 +604,7 @@ document.addEventListener("click",e=>{
   for(let i=0;i<3;i++){const f=document.createElement("span");f.className="pop";f.textContent=rf();f.style.left=e.clientX+"px";f.style.top=e.clientY+"px";f.style.setProperty("--dx",(Math.random()*120-60)+"px");document.body.appendChild(f);setTimeout(()=>f.remove(),1950)}
 });
 function confetti(){for(let i=0;i<48;i++){const e=document.createElement("span");e.className="cf";e.style.cssText=`left:${Math.random()*100}vw;width:${6+Math.random()*6}px;height:${10+Math.random()*8}px;background:hsl(${[42,205,150,10][i%4]} 70% 55%);border-radius:2px;animation-duration:${2.5+Math.random()*2}s;animation-delay:${Math.random()*.6}s`;document.body.appendChild(e);setTimeout(()=>e.remove(),5500)}}
-$("food").checked=rd("quiregale-food",false);document.body.classList.toggle("nofood",!$("food").checked);
+$("food").checked=rd("quiregale-food",true);document.body.classList.toggle("nofood",!$("food").checked);
 $("food").onchange=()=>{sv("quiregale-food",$("food").checked);document.body.classList.toggle("nofood",!$("food").checked)};
 $("conf").checked=rd("quiregale-conf",true);$("conf").onchange=()=>sv("quiregale-conf",$("conf").checked);
 $("cpt").checked=rd("quiregale-compact",false);document.body.classList.toggle("compact",$("cpt").checked);
@@ -783,6 +811,8 @@ extra2=function(){
 };
 
 /* ANIMATIONS ET FONCTIONS SUPPLÉMENTAIRES */
+const LIST_PAGE_SIZE=8;
+let listShown=LIST_PAGE_SIZE;
 let lastKey="",animUntil=0,T=null,me=null,pre=rd("quiregale-presets",[]);
 const cu={};
 const _st=stats;
