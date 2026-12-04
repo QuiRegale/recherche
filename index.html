@@ -300,7 +300,7 @@ function show(p){
   ["home","detail","notes","set"].forEach(x=>$(x).hidden=x!==p);
   document.querySelectorAll("nav .b").forEach(b=>b.classList.toggle("on",b.dataset.p===p));
   scrollTo(0,0);
-  if(p==="home"){setTimeout(()=>hm.invalidateSize(),100);renderBudgetHome()}
+  if(p==="home"){setTimeout(()=>{if(hm&&hm.invalidateSize)hm.invalidateSize()},100);renderBudgetHome()}
   if(p==="detail")setTimeout(()=>dm.invalidateSize(),150);
   if(p==="notes")renderNotes();
   if(p==="set")renderChk();
@@ -388,7 +388,7 @@ function render(){pills();hero();stats();
     less.hidden=listShown<=LIST_PAGE_SIZE;
     progress.textContent=l.length?`${shown.length} établissement${shown.length>1?"s":""} affiché${shown.length>1?"s":""} sur ${l.length}`:"";
   }
-  R.forEach(r=>{const m=mk[r.id];if(!m)return;const h=hm.hasLayer(m);if(ids.has(r.id)&&!h)m.addTo(hm);if(!ids.has(r.id)&&h)hm.removeLayer(m)});
+  if(hm)R.forEach(r=>{const m=mk[r.id];if(!m)return;const h=hm.hasLayer(m);if(ids.has(r.id)&&!h)m.addTo(hm);if(!ids.has(r.id)&&h)hm.removeLayer(m)});
   renderBudgetHome();
 }
 $("show-more").onclick=()=>{
@@ -912,10 +912,29 @@ tb("prl","Imprimer la liste",()=>print());
 $("ftools").addEventListener("click",e=>{if(e.target.closest("button"))$("fm").hidden=true});
 $("fsort").addEventListener("change",fcount);
 
-/* DÉMARRAGE */
-hm=L.map("map").setView(C0,13);
-L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(hm);
-render();geocode();
+/* DÉMARRAGE ROBUSTE : l'application reste utilisable même si la carte ne charge pas */
+try {
+  render();
+} catch (err) {
+  console.error("Erreur pendant l'affichage initial :", err);
+  $("list").innerHTML = '<p class="mu">Un problème est survenu pendant le chargement de la liste. Recharge la page ; tes données enregistrées sont conservées.</p>';
+  $("ms").textContent = "Erreur d'affichage : " + (err && err.message ? err.message : "inconnue");
+}
+if (window.L && typeof L.map === "function") {
+  try {
+    hm=L.map("map").setView(C0,13);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(hm);
+    render();
+    geocode();
+  } catch (err) {
+    console.warn("Carte indisponible :", err);
+    $("map").innerHTML = '<p class="mu" style="padding:16px">La carte est momentanément indisponible. La liste des établissements reste accessible.</p>';
+    $("ms").textContent = "Carte indisponible ; le reste de l'application fonctionne.";
+  }
+} else {
+  $("map").innerHTML = '<p class="mu" style="padding:16px">La carte n’a pas pu être chargée. La liste des établissements reste accessible.</p>';
+  $("ms").textContent = "Carte indisponible ; le reste de l'application fonctionne.";
+}
 </script>
 </body>
 </html>
