@@ -12,7 +12,7 @@ html.light{--bg:#fff;--tx:#2a2417;--lt:#7a4f08;--gold:#b7802e;--mu:#5d6577;--bd:
 body{margin:0;background:var(--bg);color:var(--tx);font:15px Arial,sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:16px 24px;border-bottom:1px solid var(--bd)}
-.logo{width:220px;max-width:60vw;height:auto;object-fit:contain}
+.logo{width:220px;max-width:60vw;height:auto;object-fit:contain;display:block}.logo-light{display:none}html.light .logo-dark{display:none}html.light .logo-light{display:block}
 h1{margin:0;font-size:clamp(22px,3vw,34px);color:var(--lt)}h2{color:var(--lt)}
 nav{display:flex;gap:8px}
 .b,.g,select,input,textarea{padding:9px 13px;border:1px solid var(--bd);border-radius:10px;background:var(--in)}
@@ -107,7 +107,8 @@ nav .b.on{border-bottom-color:transparent}nav .b.on::after,nav .b:hover::after{l
 <body>
 <header>
   <div style="display:flex;gap:16px;align-items:center">
-    <img class="logo" src="QuiRegale.png.png" alt="QuiRégale ?" onerror="this.remove()">
+    <img class="logo logo-dark" src="QuiRegale-Sombre.webp" alt="QuiRégale ?" onerror="this.remove()">
+    <img class="logo logo-light" src="QuiRegale-Clair.png" alt="QuiRégale ?" onerror="this.remove()">
     <div><h1>Où est-ce qu'on mange ?</h1><span class="mu">Trouve ton prochain repas autour du lycée.</span></div>
   </div>
   <nav><button class="b on" data-p="home">Accueil</button><button class="b" data-p="notes">Mes notes</button><button class="b" data-p="set">Réglages</button></nav>
