@@ -1001,7 +1001,6 @@ $("sm").addEventListener("click",e=>{
 });
 })();
 
-/* 50 FONCTIONS EN PLUS */
 (()=>{
 const food=()=>R.filter(r=>!r.cats.includes("magasin"));
 const box=(t,h)=>{$("sm").innerHTML=`<div class="mc"><h2>${t}</h2>${h}<div class="acts"><button class="b" data-back="1">← Filtres et outils</button><button class="b" id="xcm">Fermer</button></div></div>`;$("sm").hidden=false};
@@ -1104,7 +1103,6 @@ document.addEventListener("click",()=>setTimeout(check,50));
 check();
 })();
 
-/* 100 FONCTIONS + BOÎTE À OUTILS DANS LES FILTRES */
 (()=>{
 const any=a=>a[Math.floor(Math.random()*a.length)],num=x=>String(Math.round(x*1000)/1000).replace(".",",");
 const show100=(t,h)=>{$("sm").innerHTML=`<div class="mc"><h2>${t}</h2>${h}<div class="acts"><button class="b" data-back="1">← Filtres et outils</button><button class="b" id="xcm">Fermer</button></div></div>`;$("sm").hidden=false};
@@ -1180,11 +1178,11 @@ $("sm").addEventListener("click",e=>{if(e.target.closest("[data-back]")){$("sm")
 $("box50").remove();
 })();
 
-/* 100 FONCTIONS, SÉRIE 2 */
+
 (()=>{
 const show=(t,h)=>{$("sm").innerHTML=`<div class="mc"><h2>${t}</h2>${h}<div class="acts"><button class="b" data-back="1">← Filtres et outils</button><button class="b" id="xcm">Fermer</button></div></div>`;$("sm").hidden=false};
 const num=x=>Number.isFinite(x)?String(Math.round(x*100)/100).replace(".",","):"Calcul impossible";
-// question|bonne réponse|fausse|fausse
+
 const quiz=`Que veut dire CPU ?|Processeur central|Carte d'alimentation|Port USB
 Que veut dire GPU ?|Processeur graphique|Pilote général|Port universel
 Que veut dire RAM ?|Mémoire vive|Disque dur|Carte réseau
