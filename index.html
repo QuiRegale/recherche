@@ -183,6 +183,95 @@ nav .b.on{border-bottom-color:transparent}nav .b.on::after,nav .b:hover::after{l
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 "use strict";
+/*
+===============================================================================
+DOCUMENTATION FONCTIONNELLE DÉTAILLÉE — QUIRÉGALE ?
+===============================================================================
+Ce bloc décrit les fonctionnalités présentes dans cette version du fichier.
+
+1. NAVIGATION ET PRÉSENTATION
+   - Trois espaces principaux : Accueil, Mes notes et Réglages.
+   - Navigation sans rechargement de page, retour en haut lors d'un changement.
+   - Thème clair/sombre, taille du texte, affichage compact ou en grille.
+   - Ambiance nourriture activable (bandeau animé, emojis flottants, effets).
+   - Animations de l'interface avec respect de prefers-reduced-motion.
+   - Notifications temporaires pour confirmer les actions.
+
+2. RESTAURANTS, ADRESSES ET RECHERCHE
+   - Catalogue local de restaurants, boulangeries et magasins alimentaires.
+   - Fiches sous forme de cartes avec nom, adresse, catégories et indicateurs.
+   - Recherche textuelle et filtres par type de lieu, cuisine et critères.
+   - Filtres complémentaires : favoris, déjà visité, jamais visité, à tester,
+     note minimale, prix maximum, régime alimentaire et présence d'un menu.
+   - Tri par favoris, note, proximité, prix, ancienneté de visite ou alphabet.
+   - Filtre de distance autour de la position de l'utilisateur.
+   - Affichage progressif de la liste avec commandes Afficher plus/Réduire.
+   - Raccourcis de filtres et filtres enregistrables/réinitialisables.
+   - Carte interactive Leaflet et géocodage OpenStreetMap/Nominatim.
+   - Localisation de l'utilisateur et signalement des adresses à vérifier.
+
+3. FICHE D'UN ÉTABLISSEMENT
+   - Adresse, catégories, carte, position et itinéraire.
+   - Liens de navigation (dont Waze), partage, impression et copie d'adresse.
+   - Correction locale de l'adresse.
+   - Notes par critères : goût, prix, quantité, rapidité, accueil et propreté.
+   - Commentaire, plat préféré, tags personnels et mémo privé.
+   - Ajout et retrait d'une photo associée à la fiche.
+   - Menus/plats avec prix, suggestions, panier et total de commande.
+   - Informations pratiques et liens web disponibles dans les données.
+   - Calcul du partage de l'addition entre plusieurs personnes.
+   - Journal de visite avec date, prix payé, moment et personnes présentes.
+   - Annulation de la dernière visite.
+
+4. ACCUEIL, DÉCISION ET ACTIVITÉS DE GROUPE
+   - Bouton Surprends-moi avec tirage aléatoire parmi les résultats filtrés.
+   - Évite en priorité les établissements visités récemment lorsque possible.
+   - Sondage entre amis, mode Midi pressé, tirage de la personne qui paie.
+   - Pause/minuteur, raccourcis, assistant, idées et tournoi.
+   - Budget mensuel, total dépensé, reste, rythme journalier et suggestions.
+   - Comparaison de deux établissements et barre de comparaison.
+   - Panier de commande et enregistrement possible comme visite.
+
+5. MES NOTES, STATISTIQUES ET PROGRESSION
+   - Niveau, bilan hebdomadaire et calendrier des sorties sur 12 semaines.
+   - Rapport qualité-prix, répartition des notes et moyennes par critère.
+   - Défis, meilleurs établissements par type et podium personnel.
+   - Dépenses mensuelles, dépenses par type et historique des visites.
+   - Trophées, records, statistiques de sorties et évaluations détaillées.
+   - Listes des favoris et des établissements à tester plus tard.
+   - Succès geek visibles uniquement si les easter eggs sont activés.
+
+6. FILTRES ET BOÎTE À OUTILS
+   - Fenêtre dédiée aux tris, filtres, raccourcis et outils complémentaires.
+   - Outils de calcul, conversions, listes, messages à copier, quiz et jeux.
+   - Recherche d'une rue/adresse dans le catalogue.
+   - Outils pratiques du quotidien et fonctions ludiques regroupés par thème.
+   - Les entrées exactes des catalogues d'outils sont définies dans les tableaux
+     et listes de fonctions plus bas dans le script.
+
+7. RÉGLAGES, SAUVEGARDE ET DONNÉES
+   - Préférences persistées dans localStorage sur cet appareil/navigateur.
+   - Activation/désactivation des easter eggs, ambiance, animations et confirmations.
+   - Budget mensuel, mode d'affichage, thème et taille du texte.
+   - Export des données, export CSV des visites et import JSON.
+   - Effacement des données locales avec confirmation selon le réglage choisi.
+   - Les données personnelles de l'application restent principalement locales ;
+     les services externes sont utilisés pour les cartes et le géocodage.
+
+8. EASTER EGGS ET PROBABILITÉS
+   - Désactivés par défaut et activables volontairement dans Réglages.
+   - Lorsque activés, chaque tirage « Surprends-moi » a 10 % de chances au total
+     de déclencher un easter egg, soit 1 chance sur 10 en moyenne.
+   - Répartition égale entre les trois surprises : 1/30 chacune (≈ 3,333 %).
+   - Les trois issues sont Flash, Hypergamie et GPU ; elles sont exclusives.
+   - Mode fun, Boîte à outils, Snack geek et Succès geek sont aussi masqués
+     tant que l'option easter eggs est désactivée.
+   - Une ancienne surprise retirée ne figure plus dans cette version.
+
+Note : cette documentation est un inventaire du code, pas une garantie que les
+services externes (géocodage, cartes, liens) soient toujours disponibles.
+===============================================================================
+*/
 /* id|nom|adresse[;code postal]|catégories — par défaut 13011 Marseille */
 const DATA=`castel|Le Castel|164 Bd de Saint-Marcel|tacos,burger,budget
 darko|Chez Darko|175 Bd de Saint-Marcel|tacos,burger
@@ -643,7 +732,7 @@ function reveal(p,kind){
   if(!easterEggs)kind=null;
   if(!surpriseMotion){toast("Suggestion : "+p.nom);openR(p.id);return}
   if(kind==="flash"){const f=document.createElement("div");f.className="flash";f.innerHTML="<span>FLASH ! </span>";document.body.appendChild(f);setTimeout(()=>{f.remove();confetti();toast("Restaurant éclair → "+p.nom);openR(p.id)},2100);return}
-  if(kind==="hyper"){$("sm").innerHTML=`<div class="mc" style="text-align:center"><h2>Hypergamie </h2><img src="Hyper.webp" alt="Hypergamie" style="max-width:100%;max-height:60vh;border-radius:12px;background:#fff" onerror="this.replaceWith(Object.assign(document.createElement('p'),{textContent:'(image Hyper.webp introuvable)'}))"><p class="mu">(environ 1 chance sur 590)</p><button class="g" id="smg">Bon d'accord, ${esc(p.nom)}</button></div>`;$("sm").hidden=false;$("smg").onclick=()=>{$("sm").hidden=true;openR(p.id)};return}
+  if(kind==="hyper"){$("sm").innerHTML=`<div class="mc" style="text-align:center"><h2>Hypergamie </h2><img src="Hyper.webp" alt="Hypergamie" style="max-width:100%;max-height:60vh;border-radius:12px;background:#fff" onerror="this.replaceWith(Object.assign(document.createElement('p'),{textContent:'(image Hyper.webp introuvable)'}))"><p class="mu">(1 chance sur 30 parmi les tirages, lorsque les easter eggs sont activés)</p><button class="g" id="smg">Bon d'accord, ${esc(p.nom)}</button></div>`;$("sm").hidden=false;$("smg").onclick=()=>{$("sm").hidden=true;openR(p.id)};return}
   if(kind==="gpu"){gpuEgg(p);return}
   let m=MSG[Math.floor(Math.random()*MSG.length)]+" → "+p.nom;
   if(Math.random()<.25&&!p.cats.includes("boulangerie")){const bs=R.filter(x=>x.cats.includes("boulangerie"));m+=" · bonus dessert : "+bs[Math.floor(Math.random()*bs.length)].nom}
@@ -652,7 +741,11 @@ function reveal(p,kind){
 $("rnd").onclick=()=>{
   let l=visible();if(!l.length)return toast("Aucun restaurant avec ces filtres");
   const nr=l.filter(r=>!vis.some(v=>v.id===r.id&&Date.now()-new Date(v.date)<6048e5));if(nr.length)l=nr;
-  const p=l[Math.floor(Math.random()*l.length)];spin(l,p,()=>{const x=Math.random();reveal(p,x<.0017?"flash":x<.0034?"hyper":x<.005?"gpu":null)});
+  const p=l[Math.floor(Math.random()*l.length)];spin(l,p,()=>{
+    // 10 % au total : trois surprises équiprobables de 1/30 chacune.
+    const x=Math.random();
+    reveal(p,x<(1/30)?"flash":x<(2/30)?"hyper":x<(3/30)?"gpu":null);
+  });
 };
 $("sm").onclick=e=>{if(e.target.id==="sm"||e.target.id==="xcm")$("sm").hidden=true};
 
